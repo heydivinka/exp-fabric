@@ -1,0 +1,75 @@
+{%- doc -%}
+  Resolves the active pre-order status and formatted shipping date for a product/variant.
+
+  Outputs a single trimmed string in the format:
+    `<status>||<formatted_ship_date>`
+  where `<status>` is one of:
+    - `preorder_dated`   : Available, pre-order enabled, and ship date is today or in the future.
+    - `preorder_no_date` : Available, pre-order enabled, and ship date is empty.
+    - `regular`          : Available, and either pre-order disabled or ship date has already passed.
+    - `sold_out`         : Unavailable / out of stock.
+
+  @param {object} product - The Shopify product object.
+  @param {object} [variant] - Specific variant to evaluate availability against.
+  @param {boolean} [use_product_availability] - When true (e.g. product cards), checks `product.available` instead of variant availability.
+
+  @example
+  {% capture preorder_raw %}
+    {% render 'exp-preorder-state', product: product, variant: variant %}
+  {% endcapture %}
+  {% assign preorder_parts = preorder_raw | strip | split: '||' %}
+  {% assign preorder_status = preorder_parts[0] | default: 'sold_out' %}
+  {% assign preorder_ship_date_formatted = preorder_parts[1] | default: '' %}
+{%- enddoc -%}
+{%- liquid
+  assign status = 'sold_out'
+  assign formatted_date = ''
+
+  if product != blank
+    assign is_available = false
+    if use_product_availability
+      if product.available
+        assign is_available = true
+      endif
+    else
+      assign target_variant = variant | default: product.selected_or_first_available_variant
+      if target_variant != blank and target_variant.available
+        assign is_available = true
+      endif
+    endif
+
+    if is_available
+      assign enabled_mf = product.metafields.custom.preorder_enabled.value
+      assign is_preorder_flagged = false
+      if enabled_mf == true or enabled_mf == 'true'
+        assign is_preorder_flagged = true
+      endif
+
+      if is_preorder_flagged
+        assign ship_date_raw = product.metafields.custom.preorder_ship_date.value
+        if ship_date_raw != blank
+          assign today_ymd = 'now' | date: '%Y%m%d' | plus: 0
+          assign ship_ymd = ship_date_raw | date: '%Y%m%d' | plus: 0
+
+          if ship_ymd > 0
+            if ship_ymd >= today_ymd
+              assign status = 'preorder_dated'
+              assign formatted_date = ship_date_raw | date: '%b %d, %Y'
+            else
+              # Auto-revert to normal product after the configured ship date has passed
+              assign status = 'regular'
+            endif
+          else
+            assign status = 'preorder_no_date'
+          endif
+        else
+          assign status = 'preorder_no_date'
+        endif
+      else
+        assign status = 'regular'
+      endif
+    endif
+  endif
+
+  echo status | append: '||' | append: formatted_date
+-%}
