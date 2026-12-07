@@ -79,7 +79,7 @@
       --exp-pww-btn-text: {{ ss.color_btn_primary_text }};
       --exp-pww-sec-btn-bg: {{ ss.color_btn_secondary_bg }};
       --exp-pww-sec-btn-text: {{ ss.color_btn_secondary_text }};
-      --exp-pww-sec-btn-border: {{ ss.color_btn_secondary_border }};
+      --exp-pww-spotlight-width: {{ ss.spotlight_width_desktop | default: 380 }}px;
       --exp-pww-width-dt: {{ ss.container_width_desktop }}px;
       --exp-pww-width-mb: {{ ss.container_width_mobile }}%;
       --exp-pww-pad-top-dt: {{ ss.padding_top_desktop }}px;
@@ -366,6 +366,18 @@
     },
     {
       "type": "range",
+      "id": "spotlight_width_desktop",
+      "label": "Spotlight card width (Desktop)",
+      "min": 280,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "default": 380,
+      "visible_if": "{{ section.settings.display_mode == 'showcase_spotlight' }}",
+      "info": "Controls the width of the featured first product in Lead Piece Spotlight mode."
+    },
+    {
+      "type": "range",
       "id": "container_width_desktop",
       "label": "Container Width (Desktop)",
       "min": 400,
@@ -531,12 +543,6 @@
       "id": "color_btn_secondary_text",
       "label": "Secondary Button (Carousel Arrow Icon)",
       "default": "#000000"
-    },
-    {
-      "type": "color",
-      "id": "color_btn_secondary_border",
-      "label": "Secondary Button (Carousel Arrow Border)",
-      "default": "#D1D5DB"
     }
   ],
   "presets": [

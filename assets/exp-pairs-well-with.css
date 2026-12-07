@@ -199,12 +199,14 @@ exp-pairs-well-with,
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px 8px;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.35;
   font-variant-numeric: tabular-nums;
   color: var(--exp-pww-text, #111111);
-  flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .exp-pww-card__price-compare {
@@ -343,14 +345,14 @@ exp-pairs-well-with,
 
 /* =========================================================
    MODE 1: Editorial Lookbook Grid
-   Borderless fashion framing, title/price editorial split, hairline actions
+   Borderless fashion framing, stacked title/price hierarchy, hairline actions
    ========================================================= */
 .exp-pww--editorial_gallery .exp-pww-card,
 .exp-pww--split_editorial .exp-pww-card {
   background-color: transparent;
   border: none;
   border-radius: 0;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .exp-pww--editorial_gallery .exp-pww-card__media-link,
@@ -365,26 +367,15 @@ exp-pairs-well-with,
   gap: 10px;
 }
 
+.exp-pww--editorial_gallery .exp-pww-card__head,
+.exp-pww--split_editorial .exp-pww-card__head {
+  gap: 6px;
+}
+
 .exp-pww--editorial_gallery .exp-pww-card__actions,
 .exp-pww--split_editorial .exp-pww-card__actions {
   padding-top: 10px;
   border-top: 1px solid var(--exp-pww-card-border, #e5e7eb);
-}
-
-@media screen and (min-width: 750px) {
-  .exp-pww--editorial_gallery .exp-pww-card__head,
-  .exp-pww--split_editorial .exp-pww-card__head {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 8px 12px;
-  }
-
-  .exp-pww--editorial_gallery .exp-pww-card__price,
-  .exp-pww--split_editorial .exp-pww-card__price {
-    justify-content: flex-end;
-    text-align: right;
-  }
 }
 
 /* =========================================================
@@ -465,7 +456,7 @@ exp-pairs-well-with,
    ========================================================= */
 @media screen and (min-width: 900px) {
   .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-columns: minmax(260px, min(var(--exp-pww-spotlight-width, 380px), 44%)) minmax(0, 1fr);
     align-items: start;
   }
 
@@ -475,7 +466,7 @@ exp-pairs-well-with,
   }
 
   .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:first-child .exp-pww-card__body {
-    padding: 18px;
+    padding: 16px;
     gap: 12px;
   }
 
@@ -493,13 +484,13 @@ exp-pairs-well-with,
 
   .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card {
     display: grid;
-    grid-template-columns: 108px minmax(0, 1fr);
+    grid-template-columns: 112px minmax(0, 1fr);
     align-items: stretch;
   }
 
   .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__media-link {
     height: 100%;
-    min-height: 136px;
+    min-height: 140px;
     aspect-ratio: 4 / 5;
   }
 
@@ -514,23 +505,85 @@ exp-pairs-well-with,
   }
 
   .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__body {
-    padding: 12px 14px;
+    padding: 12px 16px;
+    gap: 10px;
+  }
+
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__actions {
+    align-items: flex-end;
+  }
+
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__form {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
     gap: 8px;
   }
 
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__error {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__select {
+    width: auto;
+    min-width: 104px;
+    max-width: 160px;
+    height: 42px;
+    min-height: 42px;
+  }
+
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__atc {
+    width: auto;
+    min-width: 156px;
+  }
+
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__submit.button {
+    height: 42px;
+    min-height: 42px;
+    padding-inline: 18px;
+    white-space: nowrap;
+  }
+
   .exp-pww--showcase_spotlight .exp-pww__list[data-item-count='1'] {
-    grid-template-columns: minmax(0, 620px);
+    grid-template-columns: minmax(0, calc(var(--exp-pww-spotlight-width, 380px) + 240px));
     justify-content: center;
   }
 
   .exp-pww--showcase_spotlight .exp-pww__list[data-item-count='1'] .exp-pww-card {
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-columns: minmax(180px, 42%) minmax(0, 1fr);
     align-items: stretch;
   }
 
   .exp-pww--showcase_spotlight .exp-pww__list[data-item-count='1'] .exp-pww-card__body {
     padding: 18px;
+  }
+}
+
+@media screen and (min-width: 1100px) {
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__body {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding: 14px 20px;
+  }
+
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__info {
+    flex: 1 1 auto;
+    min-width: 150px;
+  }
+
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__actions {
+    margin-top: 0;
+    margin-inline-start: auto;
+    flex-shrink: 0;
+  }
+
+  .exp-pww--showcase_spotlight .exp-pww__list:not([data-item-count='1']) .exp-pww__item:not(:first-child) .exp-pww-card__form {
+    gap: 10px;
   }
 }
 
@@ -619,7 +672,7 @@ exp-pairs-well-with,
     justify-content: center;
     background-color: var(--exp-pww-sec-btn-bg, #ffffff);
     color: var(--exp-pww-sec-btn-text, #000000);
-    border: 1px solid var(--exp-pww-sec-btn-border, #d1d5db);
+    border: 1px solid var(--exp-pww-card-border, #d1d5db);
     cursor: pointer;
     transition: opacity 0.15s ease;
   }
@@ -683,6 +736,7 @@ exp-pairs-well-with,
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .exp-pww-card,
   .exp-pww-card__img,
   .exp-pww__nav-btn,

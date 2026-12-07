@@ -45,7 +45,7 @@ export class AddToCartComponent extends Component {
     super.disconnectedCallback();
 
     if (this.#resetTimeouts) {
-      this.#resetTimeouts.forEach(/** @param {number} timeoutId */ (timeoutId) => clearTimeout(timeoutId));
+      this.#resetTimeouts.forEach(/** @param {number} timeoutId */(timeoutId) => clearTimeout(timeoutId));
     }
     this.removeEventListener('pointerenter', this.#preloadImage);
   }
@@ -137,7 +137,7 @@ export class AddToCartComponent extends Component {
     }
 
     // Clear all existing timeouts
-    this.#resetTimeouts.forEach(/** @param {number} timeoutId */ (timeoutId) => clearTimeout(timeoutId));
+    this.#resetTimeouts.forEach(/** @param {number} timeoutId */(timeoutId) => clearTimeout(timeoutId));
     this.#resetTimeouts = [];
 
     if (addToCartButton.dataset.added !== 'true') {
@@ -186,6 +186,7 @@ if (!customElements.get('add-to-cart-component')) {
  * @property {HTMLElement | undefined} quantitySelectorWrapper - The quantity selector wrapper element.
  * @property {HTMLElement | undefined} quantityLabel - The quantity label element.
  * @property {HTMLElement | undefined} pricePerItem - The price per item component.
+ * @property {HTMLElement | undefined} preorderProperties - Hidden container for pre-order line-item properties.
  *
  * @typedef {object} QueuedAddToCartItem
  * @property {number} quantity - The quantity captured when Add was clicked.
@@ -310,7 +311,7 @@ class ProductFormComponent extends Component {
         if (detail?.sourceId === this.id || detail?.source === 'product-form-component') return;
 
         if (detail?.items) {
-          this.#updateCartQuantity(/** @type {Cart} */ ({ items: detail.items }));
+          this.#updateCartQuantity(/** @type {Cart} */({ items: detail.items }));
         } else {
           this.#refreshCart().then((cart) => this.#updateCartQuantity(cart));
         }
@@ -778,7 +779,7 @@ class ProductFormComponent extends Component {
     } else if (currentElement && !newElement) {
       currentElement.remove();
     } else if (!currentElement && newElement && insertReferenceElement) {
-      insertReferenceElement.insertAdjacentElement('beforebegin', /** @type {Element} */ (newElement.cloneNode(true)));
+      insertReferenceElement.insertAdjacentElement('beforebegin', /** @type {Element} */(newElement.cloneNode(true)));
     }
   }
 
@@ -835,7 +836,7 @@ class ProductFormComponent extends Component {
 
       const currentPreorderProperties = this.refs.preorderProperties;
       const newPreorderProperties = html.querySelector('product-form-component [ref="preorderProperties"]');
-      if (currentPreorderProperties && newPreorderProperties) {
+      if (currentPreorderProperties instanceof HTMLElement && newPreorderProperties) {
         morph(currentPreorderProperties, newPreorderProperties);
       }
 
