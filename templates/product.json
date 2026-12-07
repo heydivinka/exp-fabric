@@ -193,10 +193,8 @@
                   "type": "exp-preorder-info",
                   "settings": {
                     "display_style": "editorial_ticket",
-                    "regular_display_style": "minimal_inline",
                     "color_preset": "atelier_monochrome",
                     "marker_style": "calendar_icon",
-                    "regular_marker_style": "same",
                     "show_status_tag": true,
                     "box_padding_vertical": 14,
                     "box_padding_horizontal": 16,
@@ -413,7 +411,6 @@
         "preorder_ship_prefix": "Ships on",
         "preorder_no_date_label": "Pre-order, ships soon",
         "display_mode": "editorial_gallery",
-        "spotlight_width_desktop": 380,
         "container_width_desktop": 1200,
         "container_width_mobile": 100,
         "columns_desktop": 4,

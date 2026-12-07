@@ -139,38 +139,15 @@
       assign reg_tag_fg = '#FFFFFF'
   endcase
 
-  # Resolve display style independently for Pre-order vs Ready to ship
-  assign preorder_style = bs.display_style | default: 'editorial_ticket'
-  if preorder_style == 'card'
-    assign preorder_style = 'soft_pill_card'
-  elsif preorder_style == 'minimal'
-    assign preorder_style = 'minimal_inline'
+  # Legacy display_style values ('card' / 'minimal') map cleanly to new presets
+  assign active_style = bs.display_style | default: 'editorial_ticket'
+  if active_style == 'card'
+    assign active_style = 'soft_pill_card'
+  elsif active_style == 'minimal'
+    assign active_style = 'minimal_inline'
   endif
 
-  assign regular_style = bs.regular_display_style | default: 'same'
-  if regular_style == 'same' or regular_style == blank
-    assign regular_style = preorder_style
-  endif
-
-  if is_preorder_state
-    assign active_style = preorder_style
-  else
-    assign active_style = regular_style
-  endif
-
-  # Resolve status indicator independently for Pre-order vs Ready to ship
-  assign preorder_marker = bs.marker_style | default: 'geometric_dot'
-  assign regular_marker = bs.regular_marker_style | default: 'same'
-  if regular_marker == 'same' or regular_marker == blank
-    assign regular_marker = preorder_marker
-  endif
-
-  if is_preorder_state
-    assign active_marker = preorder_marker
-  else
-    assign active_marker = regular_marker
-  endif
-
+  assign active_marker = bs.marker_style | default: 'geometric_dot'
   assign is_dark_surface = false
   if palette_preset == 'obsidian_contrast' and is_preorder_state
     assign is_dark_surface = true
@@ -380,7 +357,7 @@
     {
       "type": "select",
       "id": "display_style",
-      "label": "Design style (Pre-order)",
+      "label": "Design style",
       "options": [
         { "value": "editorial_ticket", "label": "Editorial Dispatch Ticket" },
         { "value": "timeline_strip", "label": "Fulfillment Timeline" },
@@ -389,22 +366,6 @@
         { "value": "minimal_inline", "label": "Minimal Inline Notice" }
       ],
       "default": "editorial_ticket"
-    },
-    {
-      "type": "select",
-      "id": "regular_display_style",
-      "label": "Design style (Ready to ship)",
-      "options": [
-        { "value": "same", "label": "Same as Pre-order style" },
-        { "value": "editorial_ticket", "label": "Editorial Dispatch Ticket" },
-        { "value": "timeline_strip", "label": "Fulfillment Timeline" },
-        { "value": "monochrome_ledger", "label": "Monochrome Editorial Ledger" },
-        { "value": "soft_pill_card", "label": "Tactile Surface Card" },
-        { "value": "minimal_inline", "label": "Minimal Inline Notice" }
-      ],
-      "default": "minimal_inline",
-      "visible_if": "{{ block.settings.show_regular_shipping }}",
-      "info": "Used on regular products and pre-orders whose ship date has passed."
     },
     {
       "type": "select",
@@ -423,26 +384,13 @@
     {
       "type": "select",
       "id": "marker_style",
-      "label": "Status indicator (Pre-order)",
+      "label": "Status indicator",
       "options": [
         { "value": "geometric_dot", "label": "Architectural Dot" },
         { "value": "calendar_icon", "label": "Dispatch / Parcel Icon" },
         { "value": "none", "label": "None" }
       ],
       "default": "geometric_dot"
-    },
-    {
-      "type": "select",
-      "id": "regular_marker_style",
-      "label": "Status indicator (Ready to ship)",
-      "options": [
-        { "value": "same", "label": "Same as Pre-order indicator" },
-        { "value": "geometric_dot", "label": "Architectural Dot" },
-        { "value": "calendar_icon", "label": "Dispatch / Parcel Icon" },
-        { "value": "none", "label": "None" }
-      ],
-      "default": "same",
-      "visible_if": "{{ block.settings.show_regular_shipping }}"
     },
     {
       "type": "checkbox",
@@ -469,7 +417,7 @@
       "step": 2,
       "unit": "px",
       "default": 16,
-      "visible_if": "{{ block.settings.display_style != 'minimal_inline' or block.settings.regular_display_style != 'minimal_inline' }}"
+      "visible_if": "{{ block.settings.display_style != 'minimal_inline' }}"
     },
     {
       "type": "range",
@@ -480,7 +428,7 @@
       "step": 1,
       "unit": "px",
       "default": 2,
-      "visible_if": "{{ block.settings.display_style == 'editorial_ticket' or block.settings.display_style == 'timeline_strip' or block.settings.display_style == 'soft_pill_card' or block.settings.regular_display_style == 'editorial_ticket' or block.settings.regular_display_style == 'timeline_strip' or block.settings.regular_display_style == 'soft_pill_card' }}"
+      "visible_if": "{{ block.settings.display_style == 'editorial_ticket' or block.settings.display_style == 'timeline_strip' or block.settings.display_style == 'soft_pill_card' }}"
     },
     {
       "type": "header",
@@ -525,7 +473,7 @@
       "id": "timeline_start_label",
       "label": "Timeline first step label",
       "default": "Order today",
-      "visible_if": "{{ block.settings.display_style == 'timeline_strip' or block.settings.regular_display_style == 'timeline_strip' }}"
+      "visible_if": "{{ block.settings.display_style == 'timeline_strip' }}"
     },
     {
       "type": "checkbox",
@@ -591,7 +539,7 @@
       "id": "text_alignment",
       "label": "Alignment",
       "default": "left",
-      "visible_if": "{{ block.settings.display_style == 'soft_pill_card' or block.settings.display_style == 'minimal_inline' or block.settings.regular_display_style == 'soft_pill_card' or block.settings.regular_display_style == 'minimal_inline' }}"
+      "visible_if": "{{ block.settings.display_style == 'soft_pill_card' or block.settings.display_style == 'minimal_inline' }}"
     },
     {
       "type": "header",

@@ -1,0 +1,50 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "context": {
+    "market": "indonesia"
+  },
+  "parent": "product.json",
+  "sections": {
+    "main": {
+      "settings": {},
+      "blocks": {
+        "product-details": {
+          "blocks": {
+            "group_icgrde": {
+              "blocks": {
+                "exp_preorder_info_1": {
+                  "settings": {
+                    "show_regular_shipping": true
+                  }
+                }
+              },
+              "settings": {}
+            }
+          },
+          "settings": {}
+        }
+      }
+    },
+    "exp_pairs_well_with": {
+      "settings": {
+        "heading_alignment": "center",
+        "limit": 3,
+        "fallback_behavior": "collection",
+        "fallback_collection": "womenswear",
+        "display_mode": "editorial_gallery",
+        "container_width_desktop": 1360,
+        "mobile_layout": "carousel_peek",
+        "color_background": "#ffffff"
+      },
+      "blocks": {}
+    }
+  }
+}
