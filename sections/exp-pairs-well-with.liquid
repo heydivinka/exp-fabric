@@ -52,9 +52,12 @@
       endfor
     endcapture
   endif
+  assign display_mode = ss.display_mode | default: 'editorial_gallery'
+  assign count_padded = valid_count | prepend: '0' | slice: -2, 2
 -%}
 
 {%- if valid_count > 0 or request.design_mode -%}
+  {% render 'product-badges-styles' %}
   {% render 'add-to-cart-button-styles' %}
   {% render 'fly-to-cart-styles' %}
   {{ 'exp-pairs-well-with.css' | asset_url | stylesheet_tag }}
@@ -62,7 +65,8 @@
 
   <exp-pairs-well-with
     id="ExpPairsWellWith-{{ section.id }}"
-    class="exp-pww"
+    class="exp-pww exp-pww--{{ display_mode }}"
+    data-display-mode="{{ display_mode }}"
     style="
       --exp-pww-bg: {{ ss.color_background }};
       --exp-pww-text: {{ ss.color_text }};
@@ -95,66 +99,72 @@
   >
     <div class="exp-pww__container">
       {%- if valid_count > 0 -%}
-        {%- if ss.heading != blank or ss.subheading != blank -%}
-          <div class="exp-pww__header">
-            {%- if ss.heading != blank -%}
-              <{{ ss.heading_tag }} class="exp-pww__heading">
-                {{ ss.heading | escape }}
-              </{{ ss.heading_tag }}>
-            {%- endif -%}
-            {%- if ss.subheading != blank -%}
-              <p class="exp-pww__subheading">{{ ss.subheading | escape }}</p>
-            {%- endif -%}
-          </div>
-        {%- endif -%}
-
-        <div class="exp-pww__track-wrapper">
-          <div
-            class="exp-pww__list"
-            role="list"
-            data-mobile-layout="{{ ss.mobile_layout }}"
-            data-is-fallback="{{ is_using_fallback }}"
-          >
-            {{ cards_markup }}
-          </div>
-
-          {%- if ss.mobile_layout == 'carousel' and valid_count > 1 -%}
-            <div class="exp-pww__mobile-controls" data-enabled="true">
-              <div class="exp-pww__dots" aria-label="{{ 'accessibility.slideshow' | t }}">
-                {%- for i in (1..valid_count) -%}
-                  <button
-                    type="button"
-                    class="exp-pww__dot"
-                    data-pww-dot="{{ forloop.index0 }}"
-                    aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: valid_count }}"
-                    aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
-                  ></button>
-                {%- endfor -%}
-              </div>
-              <div class="exp-pww__nav-buttons">
-                <button
-                  type="button"
-                  class="exp-pww__nav-btn"
-                  data-pww-prev
-                  aria-label="{{ 'accessibility.slideshow_previous' | t }}"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="15 18 9 12 15 6"/>
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  class="exp-pww__nav-btn"
-                  data-pww-next
-                  aria-label="{{ 'accessibility.slideshow_next' | t }}"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="9 18 15 12 9 6"/>
-                  </svg>
-                </button>
-              </div>
+        <div class="exp-pww__layout">
+          {%- if ss.heading != blank or ss.subheading != blank -%}
+            <div class="exp-pww__header">
+              {%- if display_mode == 'split_editorial' -%}
+                <span class="exp-pww__count" aria-hidden="true">{{ count_padded }}</span>
+              {%- endif -%}
+              {%- if ss.heading != blank -%}
+                <{{ ss.heading_tag }} class="exp-pww__heading">
+                  {{ ss.heading | escape }}
+                </{{ ss.heading_tag }}>
+              {%- endif -%}
+              {%- if ss.subheading != blank -%}
+                <p class="exp-pww__subheading">{{ ss.subheading | escape }}</p>
+              {%- endif -%}
             </div>
           {%- endif -%}
+
+          <div class="exp-pww__track-wrapper">
+            <div
+              class="exp-pww__list"
+              role="list"
+              data-mobile-layout="{{ ss.mobile_layout }}"
+              data-is-fallback="{{ is_using_fallback }}"
+              data-item-count="{{ valid_count }}"
+            >
+              {{ cards_markup }}
+            </div>
+
+            {%- if ss.mobile_layout == 'carousel' and valid_count > 1 -%}
+              <div class="exp-pww__mobile-controls" data-enabled="true">
+                <div class="exp-pww__dots" aria-label="{{ 'accessibility.slideshow' | t }}">
+                  {%- for i in (1..valid_count) -%}
+                    <button
+                      type="button"
+                      class="exp-pww__dot"
+                      data-pww-dot="{{ forloop.index0 }}"
+                      aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: valid_count }}"
+                      aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                    ></button>
+                  {%- endfor -%}
+                </div>
+                <div class="exp-pww__nav-buttons">
+                  <button
+                    type="button"
+                    class="exp-pww__nav-btn"
+                    data-pww-prev
+                    aria-label="{{ 'accessibility.slideshow_previous' | t }}"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                      <polyline points="10 3 5 8 10 13"/>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="exp-pww__nav-btn"
+                    data-pww-next
+                    aria-label="{{ 'accessibility.slideshow_next' | t }}"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                      <polyline points="6 3 11 8 6 13"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            {%- endif -%}
+          </div>
         </div>
       {%- elsif request.design_mode -%}
         <div class="exp-pww__editor-notice">
@@ -334,11 +344,25 @@
       "type": "text",
       "id": "preorder_no_date_label",
       "label": "Pre-order text when date empty",
-      "default": "Pre-order — Ships soon"
+      "default": "Pre-order, ships soon"
     },
     {
       "type": "header",
       "content": "Layout & Container"
+    },
+    {
+      "type": "select",
+      "id": "display_mode",
+      "label": "Display mode",
+      "options": [
+        { "value": "editorial_gallery", "label": "Editorial Lookbook Grid" },
+        { "value": "horizontal_pair_list", "label": "Complete the Look (Horizontal List)" },
+        { "value": "split_editorial", "label": "Editorial Split (Sticky Header)" },
+        { "value": "showcase_spotlight", "label": "Lead Piece Spotlight (Asymmetric)" },
+        { "value": "classic_card_grid", "label": "Classic Framed Card Grid" }
+      ],
+      "default": "editorial_gallery",
+      "info": "Choose how recommendations are arranged on desktop. Mobile uses the Layout mobile setting below."
     },
     {
       "type": "range",
@@ -367,7 +391,8 @@
       "min": 2,
       "max": 4,
       "step": 1,
-      "default": 4
+      "default": 4,
+      "visible_if": "{{ section.settings.display_mode == 'editorial_gallery' or section.settings.display_mode == 'classic_card_grid' or section.settings.display_mode == 'split_editorial' }}"
     },
     {
       "type": "select",

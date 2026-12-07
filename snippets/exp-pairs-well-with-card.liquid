@@ -50,7 +50,7 @@
       assign prefix = ss.preorder_ship_prefix | default: 'Ships on' | strip
       assign shipping_hint = prefix | append: ' ' | append: card_preorder_ship_date
     else
-      assign shipping_hint = ss.preorder_no_date_label | default: 'Pre-order — Ships soon'
+      assign shipping_hint = ss.preorder_no_date_label | default: 'Pre-order, ships soon'
     endif
   endif
 
@@ -83,6 +83,7 @@
 <article
   class="exp-pww-card"
   data-product-id="{{ product.id }}"
+  data-card-index="{{ card_index | default: 0 }}"
   data-is-preorder="{{ card_is_preorder }}"
 >
   <a
@@ -91,20 +92,29 @@
     aria-label="{{ product.title | escape }}"
   >
     {%- if product.available == false or card_is_preorder or has_compare_price -%}
-      <div class="exp-pww-card__badges">
-        {%- if product.available == false -%}
-          <span class="exp-pww-card__badge color-custom-badge-sold-out">
+      <div
+        class="product-badges product-badges--{{ settings.badge_position }}"
+        style="
+          --badge-border-radius: {{ settings.badge_corner_radius }}px;
+          --badge-font-family: var(--font-{{ settings.badge_font_family }}--family);
+          --badge-font-weight: var(--font-{{ settings.badge_font_family }}--weight);
+          --badge-text-transform: {{ settings.badge_text_transform }};
+        "
+      >
+        <div
+          class="
+            product-badges__badge product-badges__badge--rectangle
+            {% if product.available == false %} color-custom-badge-sold-out{% elsif card_is_preorder %} color-custom-badge-preorder{% elsif has_compare_price %} color-custom-badge-sale{% endif %}
+          "
+        >
+          {%- if product.available == false -%}
             {{ 'content.product_badge_sold_out' | t }}
-          </span>
-        {%- elsif card_is_preorder -%}
-          <span class="exp-pww-card__badge color-custom-badge-preorder">
+          {%- elsif card_is_preorder -%}
             {{ settings.badge_preorder_text | default: 'Pre-order' }}
-          </span>
-        {%- elsif has_compare_price -%}
-          <span class="exp-pww-card__badge color-custom-badge-sale">
+          {%- elsif has_compare_price -%}
             {{ 'content.product_badge_sale' | t }}
-          </span>
-        {%- endif -%}
+          {%- endif -%}
+        </div>
       </div>
     {%- endif -%}
 
@@ -140,20 +150,22 @@
 
   <div class="exp-pww-card__body">
     <div class="exp-pww-card__info">
-      <a href="{{ card_variant.url | default: product.url }}" class="exp-pww-card__title">
-        {{ product.title | escape }}
-      </a>
+      <div class="exp-pww-card__head">
+        <a href="{{ card_variant.url | default: product.url }}" class="exp-pww-card__title">
+          {{ product.title | escape }}
+        </a>
 
-      <div class="exp-pww-card__price">
-        <span class="exp-pww-card__price-current">{{ card_price_text }}</span>
-        <s
-          class="exp-pww-card__price-compare"
-          {% unless has_compare_price %}
-            hidden
-          {% endunless %}
-        >
-          {%- if has_compare_price -%}{{ card_compare_text }}{%- endif -%}
-        </s>
+        <div class="exp-pww-card__price">
+          <span class="exp-pww-card__price-current">{{ card_price_text }}</span>
+          <s
+            class="exp-pww-card__price-compare"
+            {% unless has_compare_price %}
+              hidden
+            {% endunless %}
+          >
+            {%- if has_compare_price -%}{{ card_compare_text }}{%- endif -%}
+          </s>
+        </div>
       </div>
 
       {%- if shipping_hint != blank -%}
@@ -241,7 +253,7 @@
                   data-has-compare="{{ v_has_compare }}"
                   data-image-src="{{ v_img_url | escape }}"
                 >
-                  {{ v.title | escape }}{% unless v.available %} — {{ sold_out_label }}{% endunless %}
+                  {{ v.title | escape }}{% unless v.available %} ({{ sold_out_label }}){% endunless %}
                 </option>
               {%- endfor -%}
             </select>
