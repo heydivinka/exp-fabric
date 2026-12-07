@@ -54,6 +54,10 @@
   endif
   assign display_mode = ss.display_mode | default: 'editorial_gallery'
   assign count_padded = valid_count | prepend: '0' | slice: -2, 2
+  assign is_mobile_carousel = false
+  if ss.mobile_layout == 'carousel' or ss.mobile_layout == 'carousel_peek'
+    assign is_mobile_carousel = true
+  endif
 -%}
 
 {%- if valid_count > 0 or request.design_mode -%}
@@ -121,13 +125,14 @@
               class="exp-pww__list"
               role="list"
               data-mobile-layout="{{ ss.mobile_layout }}"
+              data-mobile-carousel="{{ is_mobile_carousel }}"
               data-is-fallback="{{ is_using_fallback }}"
               data-item-count="{{ valid_count }}"
             >
               {{ cards_markup }}
             </div>
 
-            {%- if ss.mobile_layout == 'carousel' and valid_count > 1 -%}
+            {%- if is_mobile_carousel and valid_count > 1 -%}
               <div class="exp-pww__mobile-controls" data-enabled="true">
                 <div class="exp-pww__dots" aria-label="{{ 'accessibility.slideshow' | t }}">
                   {%- for i in (1..valid_count) -%}
@@ -411,7 +416,8 @@
       "id": "mobile_layout",
       "label": "Layout mobile",
       "options": [
-        { "value": "carousel", "label": "Carousel" },
+        { "value": "carousel", "label": "Carousel (1 product, no peek)" },
+        { "value": "carousel_peek", "label": "Carousel (peek next product)" },
         { "value": "grid", "label": "Grid 2 column" }
       ],
       "default": "carousel"

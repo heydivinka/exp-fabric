@@ -96,45 +96,92 @@ class ExpPairsWellWith extends HTMLElement {
 
   /** @param {AbortSignal} signal */
   #initMobileCarousel(signal) {
-    const track = this.querySelector('.exp-pww__list[data-mobile-layout="carousel"]');
+    const track = this.querySelector('.exp-pww__list[data-mobile-carousel="true"]');
     const prevBtn = this.querySelector('[data-pww-prev]');
     const nextBtn = this.querySelector('[data-pww-next]');
     const dots = Array.from(this.querySelectorAll('[data-pww-dot]'));
 
     if (!(track instanceof HTMLElement)) return;
 
-    const getStep = () => {
-      const firstItem = track.querySelector('.exp-pww__item');
-      if (!firstItem) return track.clientWidth * 0.72;
-      const styles = getComputedStyle(track);
-      const gap = parseFloat(styles.columnGap || styles.gap || '12') || 12;
-      return firstItem.getBoundingClientRect().width + gap;
+    /** @type {HTMLElement[]} */
+    const items = /** @type {HTMLElement[]} */ (
+      Array.from(track.querySelectorAll('.exp-pww__item')).filter((el) => el instanceof HTMLElement)
+    );
+    if (items.length === 0) return;
+
+    let currentIdx = 0;
+    let isProgrammatic = false;
+    /** @type {ReturnType<typeof setTimeout> | null} */
+    let programmaticTimer = null;
+
+    const getClosestIndex = () => {
+      const scrollLeft = track.scrollLeft;
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll > 0 && scrollLeft >= maxScroll - 2) {
+        return items.length - 1;
+      }
+
+      let closestIdx = 0;
+      let closestDist = Infinity;
+
+      items.forEach((item, idx) => {
+        const dist = Math.abs(item.offsetLeft - scrollLeft);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestIdx = idx;
+        }
+      });
+
+      return closestIdx;
+    };
+
+    /** @param {number} idx */
+    const updateControlState = (idx) => {
+      if (prevBtn instanceof HTMLButtonElement) {
+        prevBtn.disabled = idx <= 0;
+      }
+      if (nextBtn instanceof HTMLButtonElement) {
+        nextBtn.disabled = idx >= items.length - 1;
+      }
+
+      dots.forEach((dot, dotIdx) => {
+        dot.setAttribute('aria-current', dotIdx === idx ? 'true' : 'false');
+      });
     };
 
     const syncControls = () => {
-      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-      const currentScroll = track.scrollLeft;
+      if (isProgrammatic) return;
+      currentIdx = getClosestIndex();
+      updateControlState(currentIdx);
+    };
 
-      if (prevBtn instanceof HTMLButtonElement) {
-        prevBtn.disabled = currentScroll <= 2;
-      }
-      if (nextBtn instanceof HTMLButtonElement) {
-        nextBtn.disabled = currentScroll >= maxScroll - 2;
-      }
+    /** @param {number} targetIndex */
+    const goToIndex = (targetIndex) => {
+      const clamped = Math.max(0, Math.min(items.length - 1, targetIndex));
+      const targetItem = items[clamped];
+      if (!targetItem) return;
 
-      if (dots.length > 0) {
-        const step = getStep();
-        const activeIdx = step > 0 ? Math.min(dots.length - 1, Math.round(currentScroll / step)) : 0;
-        dots.forEach((dot, idx) => {
-          dot.setAttribute('aria-current', idx === activeIdx ? 'true' : 'false');
-        });
-      }
+      currentIdx = clamped;
+      isProgrammatic = true;
+      updateControlState(currentIdx);
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      track.scrollTo({
+        left: targetItem.offsetLeft,
+        behavior: prefersReduced ? 'auto' : 'smooth',
+      });
+
+      if (programmaticTimer) clearTimeout(programmaticTimer);
+      programmaticTimer = setTimeout(() => {
+        isProgrammatic = false;
+        syncControls();
+      }, prefersReduced ? 0 : 420);
     };
 
     prevBtn?.addEventListener(
       'click',
       () => {
-        track.scrollBy({ left: -getStep(), behavior: 'smooth' });
+        goToIndex(currentIdx - 1);
       },
       { signal }
     );
@@ -142,7 +189,7 @@ class ExpPairsWellWith extends HTMLElement {
     nextBtn?.addEventListener(
       'click',
       () => {
-        track.scrollBy({ left: getStep(), behavior: 'smooth' });
+        goToIndex(currentIdx + 1);
       },
       { signal }
     );
@@ -151,15 +198,30 @@ class ExpPairsWellWith extends HTMLElement {
       dot.addEventListener(
         'click',
         () => {
-          track.scrollTo({ left: idx * getStep(), behavior: 'smooth' });
+          goToIndex(idx);
         },
         { signal }
       );
     });
 
     track.addEventListener('scroll', syncControls, { passive: true, signal });
-    window.addEventListener('resize', syncControls, { passive: true, signal });
-    syncControls();
+    window.addEventListener(
+      'resize',
+      () => {
+        isProgrammatic = false;
+        const targetItem = items[currentIdx];
+        if (targetItem && window.innerWidth <= 749) {
+          track.scrollTo({ left: targetItem.offsetLeft, behavior: 'auto' });
+        }
+        syncControls();
+      },
+      { passive: true, signal }
+    );
+    signal.addEventListener('abort', () => {
+      if (programmaticTimer) clearTimeout(programmaticTimer);
+    });
+
+    updateControlState(0);
   }
 }
 
