@@ -1,0 +1,273 @@
+{%- doc -%}
+  Renders a product card inside the Pairs Well With section with direct Add to Cart,
+  optional inline variant selector, and full Pre-order metadata & badge support.
+
+  @param {object} product - Paired Shopify product object.
+  @param {object} section - Parent section object containing settings.
+  @param {number} [card_index] - Zero-based index of the card.
+{%- enddoc -%}
+
+{%- liquid
+  assign ss = section.settings
+  assign card_variant = product.selected_or_first_available_variant
+  assign form_id = 'PWW-ProductForm-' | append: section.id | append: '-' | append: product.id | append: '-' | append: card_index
+  assign button_id = 'PWW-ProductSubmitButton-' | append: section.id | append: '-' | append: product.id | append: '-' | append: card_index
+
+  capture card_preorder_raw
+    render 'exp-preorder-state', product: product, variant: card_variant
+  endcapture
+  assign card_preorder_parts = card_preorder_raw | strip | split: '||'
+  assign card_preorder_status = card_preorder_parts[0] | default: 'sold_out'
+  assign card_preorder_ship_date = card_preorder_parts[1] | default: ''
+
+  assign card_is_preorder = false
+  if card_variant != blank and card_variant.available
+    if card_preorder_status == 'preorder_dated' or card_preorder_status == 'preorder_no_date'
+      assign card_is_preorder = true
+    endif
+  endif
+
+  assign can_add = false
+  if card_variant != blank and card_variant.available
+    assign can_add = true
+  endif
+
+  assign regular_label = ss.add_to_cart_label | default: 'Add to cart'
+  assign preorder_label = ss.preorder_button_label | default: 'Pre-order Now'
+  assign sold_out_label = 'products.product.sold_out' | t
+
+  if can_add == false
+    assign button_label = sold_out_label
+  elsif card_is_preorder
+    assign button_label = preorder_label
+  else
+    assign button_label = regular_label
+  endif
+
+  assign shipping_hint = ''
+  if can_add and card_is_preorder and ss.show_preorder_shipping_label
+    if card_preorder_status == 'preorder_dated' and card_preorder_ship_date != blank
+      assign prefix = ss.preorder_ship_prefix | default: 'Ships on' | strip
+      assign shipping_hint = prefix | append: ' ' | append: card_preorder_ship_date
+    else
+      assign shipping_hint = ss.preorder_no_date_label | default: 'Pre-order — Ships soon'
+    endif
+  endif
+
+  assign primary_media = card_variant.featured_media.preview_image | default: product.featured_media.preview_image
+  assign secondary_media = nil
+  if product.media.size > 1
+    for media in product.media
+      if media.preview_image.src != primary_media.src
+        assign secondary_media = media.preview_image
+        break
+      endif
+    endfor
+  endif
+
+  assign use_currency = settings.currency_code_enabled_product_cards
+  if use_currency
+    assign card_price_text = card_variant.price | money_with_currency
+    assign card_compare_text = card_variant.compare_at_price | money_with_currency
+  else
+    assign card_price_text = card_variant.price | money
+    assign card_compare_text = card_variant.compare_at_price | money
+  endif
+
+  assign has_compare_price = false
+  if card_variant.compare_at_price > card_variant.price
+    assign has_compare_price = true
+  endif
+-%}
+
+<article
+  class="exp-pww-card"
+  data-product-id="{{ product.id }}"
+  data-is-preorder="{{ card_is_preorder }}"
+>
+  <a
+    href="{{ card_variant.url | default: product.url }}"
+    class="exp-pww-card__media-link{% if ss.image_ratio == 'adapt' %} exp-pww-card__media-link--adapt{% endif %}"
+    aria-label="{{ product.title | escape }}"
+  >
+    {%- if product.available == false or card_is_preorder or has_compare_price -%}
+      <div class="exp-pww-card__badges">
+        {%- if product.available == false -%}
+          <span class="exp-pww-card__badge color-custom-badge-sold-out">
+            {{ 'content.product_badge_sold_out' | t }}
+          </span>
+        {%- elsif card_is_preorder -%}
+          <span class="exp-pww-card__badge color-custom-badge-preorder">
+            {{ settings.badge_preorder_text | default: 'Pre-order' }}
+          </span>
+        {%- elsif has_compare_price -%}
+          <span class="exp-pww-card__badge color-custom-badge-sale">
+            {{ 'content.product_badge_sale' | t }}
+          </span>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if primary_media != blank -%}
+      {{
+        primary_media
+        | image_url: width: 700
+        | image_tag:
+          loading: 'lazy',
+          widths: '240, 360, 540, 700',
+          sizes: '(max-width: 749px) 50vw, 25vw',
+          alt: primary_media.alt | default: product.title,
+          class: 'exp-pww-card__img exp-pww-card__img--primary'
+      }}
+      {%- if secondary_media != blank -%}
+        {{
+          secondary_media
+          | image_url: width: 700
+          | image_tag:
+            loading: 'lazy',
+            widths: '240, 360, 540, 700',
+            sizes: '(max-width: 749px) 50vw, 25vw',
+            alt: secondary_media.alt | default: product.title,
+            class: 'exp-pww-card__img exp-pww-card__img--secondary'
+        }}
+      {%- endif -%}
+    {%- else -%}
+      <div class="exp-pww-card__placeholder" aria-hidden="true">
+        {{ 'product-apparel-1' | placeholder_svg_tag }}
+      </div>
+    {%- endif -%}
+  </a>
+
+  <div class="exp-pww-card__body">
+    <div class="exp-pww-card__info">
+      <a href="{{ card_variant.url | default: product.url }}" class="exp-pww-card__title">
+        {{ product.title | escape }}
+      </a>
+
+      <div class="exp-pww-card__price">
+        <span class="exp-pww-card__price-current">{{ card_price_text }}</span>
+        <s
+          class="exp-pww-card__price-compare"
+          {% unless has_compare_price %}
+            hidden
+          {% endunless %}
+        >
+          {%- if has_compare_price -%}{{ card_compare_text }}{%- endif -%}
+        </s>
+      </div>
+
+      {%- if shipping_hint != blank -%}
+        <p class="exp-pww-card__shipping">{{ shipping_hint | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="exp-pww-card__actions">
+      <product-form-component
+        data-section-id="{{ section.id }}"
+        data-product-id="{{ product.id }}"
+        data-product-url="{{ product.url }}"
+        on:submit="/handleSubmit"
+        data-quantity-default="1"
+        data-quantity-error-max="{{ 'products.product.quantity_error_max' | t }}"
+      >
+        <div
+          class="visually-hidden"
+          aria-live="assertive"
+          role="status"
+          aria-atomic="true"
+          ref="liveRegion"
+        ></div>
+
+        {%- form 'product', product, id: form_id, novalidate: 'novalidate', data-type: 'add-to-cart-form', class: 'exp-pww-card__form' -%}
+          <span class="exp-pww-card__error hidden" ref="addToCartTextError">
+            <span class="svg-wrapper">{{- 'icon-error.svg' | inline_asset_content -}}</span>
+          </span>
+
+          <input
+            type="hidden"
+            name="id"
+            ref="variantId"
+            value="{{ card_variant.id }}"
+            {% unless can_add %}
+              disabled
+            {% endunless %}
+          >
+          <input type="hidden" name="quantity" value="1">
+
+          {%- if card_is_preorder -%}
+            {%- if card_preorder_status == 'preorder_dated' and card_preorder_ship_date != blank -%}
+              {%- assign card_preorder_prop = ss.preorder_ship_prefix | default: 'Ships on' | strip | append: ' ' | append: card_preorder_ship_date -%}
+            {%- else -%}
+              {%- assign card_preorder_prop = ss.preorder_no_date_label | default: 'Pre-order' -%}
+            {%- endif -%}
+            <input
+              type="hidden"
+              name="properties[Pre-order]"
+              value="{{ card_preorder_prop | escape }}"
+              {% unless can_add %}
+                disabled
+              {% endunless %}
+            >
+          {%- endif -%}
+
+          {%- if ss.show_variant_selector and product.has_only_default_variant == false and product.variants.size > 1 -%}
+            {%- assign variant_select_label = 'products.pairs_well_with.select_option' | t -%}
+            <select
+              class="exp-pww-card__select exp-pww-card__variant-select"
+              aria-label="{{ variant_select_label }}: {{ product.title | escape }}"
+            >
+              {%- for v in product.variants -%}
+                {%- liquid
+                  if use_currency
+                    assign v_price = v.price | money_with_currency
+                    assign v_compare = v.compare_at_price | money_with_currency
+                  else
+                    assign v_price = v.price | money
+                    assign v_compare = v.compare_at_price | money
+                  endif
+                  assign v_has_compare = false
+                  if v.compare_at_price > v.price
+                    assign v_has_compare = true
+                  endif
+                  assign v_img = v.featured_media.preview_image | default: primary_media
+                  assign v_img_url = v_img | image_url: width: 700
+                -%}
+                <option
+                  value="{{ v.id }}"
+                  {% if v.id == card_variant.id %}selected{% endif %}
+                  data-available="{{ v.available }}"
+                  data-price="{{ v_price | escape }}"
+                  data-compare-price="{{ v_compare | escape }}"
+                  data-has-compare="{{ v_has_compare }}"
+                  data-image-src="{{ v_img_url | escape }}"
+                >
+                  {{ v.title | escape }}{% unless v.available %} — {{ sold_out_label }}{% endunless %}
+                </option>
+              {%- endfor -%}
+            </select>
+          {%- endif -%}
+
+          {%- capture atc_button_text -%}
+            <span class="add-to-cart-text">
+              <span class="exp-pww-card__btn-label">{{ button_label | escape }}</span>
+            </span>
+          {%- endcapture -%}
+          <div
+            class="exp-pww-card__atc"
+            data-regular-label="{{ regular_label | escape }}"
+            data-preorder-label="{{ preorder_label | escape }}"
+            data-sold-out-label="{{ sold_out_label | escape }}"
+          >
+            {% render 'add-to-cart-button',
+              id: button_id,
+              class: 'add-to-cart-button exp-pww-card__submit',
+              can_add_to_cart: can_add,
+              product: product,
+              add_to_cart_text: atc_button_text
+            %}
+          </div>
+        {%- endform -%}
+      </product-form-component>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,524 @@
+{%- liquid
+  assign ss = section.settings
+  assign target_product = closest.product | default: product
+  assign max_limit = ss.limit | default: 4
+  assign hide_sold_out = ss.hide_sold_out
+
+  assign paired_products = target_product.metafields.custom.pair_well_with.value
+  if paired_products == blank
+    assign paired_products = target_product.metafields.custom.pairs_well_with.value
+  endif
+
+  assign valid_count = 0
+  assign is_using_fallback = false
+
+  capture cards_markup
+    if paired_products != blank
+      for item in paired_products
+        if target_product != blank and item.id == target_product.id
+          continue
+        endif
+        if hide_sold_out and item.available == false
+          continue
+        endif
+        echo '<div class="exp-pww__item" role="listitem">'
+          render 'exp-pairs-well-with-card', product: item, section: section, card_index: valid_count
+        echo '</div>'
+        assign valid_count = valid_count | plus: 1
+        if valid_count >= max_limit
+          break
+        endif
+      endfor
+    endif
+  endcapture
+
+  if valid_count == 0 and ss.fallback_behavior == 'collection' and ss.fallback_collection != blank
+    assign is_using_fallback = true
+    capture cards_markup
+      for item in ss.fallback_collection.products
+        if target_product != blank and item.id == target_product.id
+          continue
+        endif
+        if hide_sold_out and item.available == false
+          continue
+        endif
+        echo '<div class="exp-pww__item" role="listitem">'
+          render 'exp-pairs-well-with-card', product: item, section: section, card_index: valid_count
+        echo '</div>'
+        assign valid_count = valid_count | plus: 1
+        if valid_count >= max_limit
+          break
+        endif
+      endfor
+    endcapture
+  endif
+-%}
+
+{%- if valid_count > 0 or request.design_mode -%}
+  {% render 'add-to-cart-button-styles' %}
+  {% render 'fly-to-cart-styles' %}
+  {{ 'exp-pairs-well-with.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'exp-pairs-well-with.js' | asset_url }}" type="module" fetchpriority="low"></script>
+
+  <exp-pairs-well-with
+    id="ExpPairsWellWith-{{ section.id }}"
+    class="exp-pww"
+    style="
+      --exp-pww-bg: {{ ss.color_background }};
+      --exp-pww-text: {{ ss.color_text }};
+      --exp-pww-heading-color: {{ ss.color_heading }};
+      --exp-pww-card-bg: {{ ss.color_card_bg }};
+      --exp-pww-card-border: {{ ss.color_card_border }};
+      --exp-pww-card-radius: {{ ss.card_border_radius }}px;
+      --exp-pww-btn-radius: {{ ss.card_border_radius }}px;
+      --exp-pww-btn-bg: {{ ss.color_btn_primary_bg }};
+      --exp-pww-btn-text: {{ ss.color_btn_primary_text }};
+      --exp-pww-sec-btn-bg: {{ ss.color_btn_secondary_bg }};
+      --exp-pww-sec-btn-text: {{ ss.color_btn_secondary_text }};
+      --exp-pww-sec-btn-border: {{ ss.color_btn_secondary_border }};
+      --exp-pww-width-dt: {{ ss.container_width_desktop }}px;
+      --exp-pww-width-mb: {{ ss.container_width_mobile }}%;
+      --exp-pww-pad-top-dt: {{ ss.padding_top_desktop }}px;
+      --exp-pww-pad-bot-dt: {{ ss.padding_bottom_desktop }}px;
+      --exp-pww-pad-top-mb: {{ ss.padding_top_mobile }}px;
+      --exp-pww-pad-bot-mb: {{ ss.padding_bottom_mobile }}px;
+      --exp-pww-heading-size-dt: {{ ss.heading_font_size_desktop }}px;
+      --exp-pww-heading-size-mb: {{ ss.heading_font_size_mobile }}px;
+      --exp-pww-heading-weight: {{ ss.heading_font_weight }};
+      --exp-pww-heading-align: {{ ss.heading_alignment }};
+      --exp-pww-cols-desktop: {{ ss.columns_desktop }};
+      --exp-pww-gap-desktop: {{ ss.grid_gap_desktop }}px;
+      --exp-pww-gap-mobile: {{ ss.grid_gap_mobile }}px;
+      --exp-pww-image-ratio: {{ ss.image_ratio }};
+    "
+    {{ section.shopify_attributes }}
+  >
+    <div class="exp-pww__container">
+      {%- if valid_count > 0 -%}
+        {%- if ss.heading != blank or ss.subheading != blank -%}
+          <div class="exp-pww__header">
+            {%- if ss.heading != blank -%}
+              <{{ ss.heading_tag }} class="exp-pww__heading">
+                {{ ss.heading | escape }}
+              </{{ ss.heading_tag }}>
+            {%- endif -%}
+            {%- if ss.subheading != blank -%}
+              <p class="exp-pww__subheading">{{ ss.subheading | escape }}</p>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        <div class="exp-pww__track-wrapper">
+          <div
+            class="exp-pww__list"
+            role="list"
+            data-mobile-layout="{{ ss.mobile_layout }}"
+            data-is-fallback="{{ is_using_fallback }}"
+          >
+            {{ cards_markup }}
+          </div>
+
+          {%- if ss.mobile_layout == 'carousel' and valid_count > 1 -%}
+            <div class="exp-pww__mobile-controls" data-enabled="true">
+              <div class="exp-pww__dots" aria-label="{{ 'accessibility.slideshow' | t }}">
+                {%- for i in (1..valid_count) -%}
+                  <button
+                    type="button"
+                    class="exp-pww__dot"
+                    data-pww-dot="{{ forloop.index0 }}"
+                    aria-label="{{ 'accessibility.slide_status' | t: index: forloop.index, length: valid_count }}"
+                    aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                  ></button>
+                {%- endfor -%}
+              </div>
+              <div class="exp-pww__nav-buttons">
+                <button
+                  type="button"
+                  class="exp-pww__nav-btn"
+                  data-pww-prev
+                  aria-label="{{ 'accessibility.slideshow_previous' | t }}"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"/>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="exp-pww__nav-btn"
+                  data-pww-next
+                  aria-label="{{ 'accessibility.slideshow_next' | t }}"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          {%- endif -%}
+        </div>
+      {%- elsif request.design_mode -%}
+        <div class="exp-pww__editor-notice">
+          <strong>{{ ss.heading | default: 'Pairs Well With' | escape }}</strong>:
+          {%- if ss.fallback_behavior == 'collection' and ss.fallback_collection == blank -%}
+            {{ 'products.pairs_well_with.editor_select_fallback' | t }}
+          {%- else -%}
+            {{ 'products.pairs_well_with.editor_empty_hidden' | t }}
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </exp-pairs-well-with>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Pairs Well With",
+  "tag": "section",
+  "class": "section-exp-pairs-well-with",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Heading & Typography"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Pairs Well With"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading (optional)"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading HTML tag",
+      "options": [
+        { "value": "h1", "label": "H1" },
+        { "value": "h2", "label": "H2" },
+        { "value": "h3", "label": "H3" },
+        { "value": "h4", "label": "H4" },
+        { "value": "h5", "label": "H5" },
+        { "value": "h6", "label": "H6" },
+        { "value": "p", "label": "Paragraph (p)" }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_desktop",
+      "label": "Heading font size (Desktop)",
+      "min": 16,
+      "max": 48,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size_mobile",
+      "label": "Heading font size (Mobile)",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "select",
+      "id": "heading_font_weight",
+      "label": "Heading font weight",
+      "options": [
+        { "value": "400", "label": "Normal (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "text_alignment",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Recommendation & Fallback Rules"
+    },
+    {
+      "type": "range",
+      "id": "limit",
+      "label": "Maximum products to show (Limit)",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_sold_out",
+      "label": "Hide sold out products",
+      "default": true,
+      "info": "Excludes out-of-stock products before applying the display limit."
+    },
+    {
+      "type": "select",
+      "id": "fallback_behavior",
+      "label": "Fallback when metafield is empty",
+      "options": [
+        { "value": "hide", "label": "Hide section" },
+        { "value": "collection", "label": "Show fallback collection" }
+      ],
+      "default": "hide"
+    },
+    {
+      "type": "collection",
+      "id": "fallback_collection",
+      "label": "Fallback Collection",
+      "info": "Used only when Fallback above is set to Show fallback collection."
+    },
+    {
+      "type": "header",
+      "content": "Product Card & Cart Behavior"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Card image aspect ratio",
+      "options": [
+        { "value": "4 / 5", "label": "Portrait (4:5)" },
+        { "value": "1 / 1", "label": "Square (1:1)" },
+        { "value": "3 / 4", "label": "Tall (3:4)" },
+        { "value": "adapt", "label": "Adapt to image" }
+      ],
+      "default": "4 / 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_variant_selector",
+      "label": "Show inline variant dropdown",
+      "default": true,
+      "info": "Allows customers to pick options before adding directly to cart."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_preorder_shipping_label",
+      "label": "Show pre-order ship date on cards",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "add_to_cart_label",
+      "label": "Add to cart button text",
+      "default": "Add to cart"
+    },
+    {
+      "type": "text",
+      "id": "preorder_button_label",
+      "label": "Pre-order button text",
+      "default": "Pre-order Now"
+    },
+    {
+      "type": "text",
+      "id": "preorder_ship_prefix",
+      "label": "Pre-order ship date prefix",
+      "default": "Ships on"
+    },
+    {
+      "type": "text",
+      "id": "preorder_no_date_label",
+      "label": "Pre-order text when date empty",
+      "default": "Pre-order — Ships soon"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Container"
+    },
+    {
+      "type": "range",
+      "id": "container_width_desktop",
+      "label": "Container Width (Desktop)",
+      "min": 400,
+      "max": 1920,
+      "step": 40,
+      "unit": "px",
+      "default": 1200
+    },
+    {
+      "type": "range",
+      "id": "container_width_mobile",
+      "label": "Container Width (Mobile)",
+      "min": 80,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns (Desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "mobile_layout",
+      "label": "Layout mobile",
+      "options": [
+        { "value": "carousel", "label": "Carousel" },
+        { "value": "grid", "label": "Grid 2 column" }
+      ],
+      "default": "carousel"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_desktop",
+      "label": "Grid gap (Desktop)",
+      "min": 8,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "grid_gap_mobile",
+      "label": "Grid gap (Mobile)",
+      "min": 8,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card & button corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding Top (Desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bottom (Desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding Top (Mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bottom (Mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Color Schemes"
+    },
+    {
+      "type": "color",
+      "id": "color_background",
+      "label": "Section Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "color_heading",
+      "label": "Heading Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "color_text",
+      "label": "Text Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "color_card_bg",
+      "label": "Card Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "color_card_border",
+      "label": "Card Border Color",
+      "default": "#E5E7EB"
+    },
+    {
+      "type": "color",
+      "id": "color_btn_primary_bg",
+      "label": "Primary Button (Background)",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "color_btn_primary_text",
+      "label": "Primary Button (Text)",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "color_btn_secondary_bg",
+      "label": "Secondary Button (Carousel Arrow BG)",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "color_btn_secondary_text",
+      "label": "Secondary Button (Carousel Arrow Icon)",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "color_btn_secondary_border",
+      "label": "Secondary Button (Carousel Arrow Border)",
+      "default": "#D1D5DB"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Pairs Well With",
+      "category": "t:categories.products"
+    }
+  ]
+}
+{% endschema %}

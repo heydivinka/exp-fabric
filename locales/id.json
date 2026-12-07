@@ -383,6 +383,11 @@
           "description": "Panduan ukuran standar untuk outer unisex Kainara."
         }
       }
+    },
+    "pairs_well_with": {
+      "select_option": "Pilih varian",
+      "editor_select_fallback": "Metafield kosong dan Fallback diset ke Collection — pilih Fallback Collection di pengaturan section.",
+      "editor_empty_hidden": "Belum ada produk rekomendasi (atau semua sold out) dan Fallback diset Hide — section disembunyikan di storefront."
     }
   },
   "fields": {
