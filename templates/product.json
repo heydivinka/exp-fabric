@@ -192,11 +192,51 @@
                     "padding-inline-end": 0
                   },
                   "blocks": {}
+                },
+                "exp_preorder_info_1": {
+                  "type": "exp-preorder-info",
+                  "settings": {
+                    "display_style": "editorial_ticket",
+                    "color_preset": "atelier_monochrome",
+                    "marker_style": "geometric_dot",
+                    "show_status_tag": true,
+                    "box_padding_vertical": 14,
+                    "box_padding_horizontal": 16,
+                    "border_radius": 2,
+                    "preorder_status_tag": "Pre-order",
+                    "regular_status_tag": "In stock",
+                    "preorder_date_prefix": "Ships on",
+                    "show_preorder_note": true,
+                    "preorder_no_date_text": "Available for pre-order, ships soon",
+                    "timeline_start_label": "Order today",
+                    "show_regular_shipping": true,
+                    "regular_shipping_text": "Product ready to ship",
+                    "font_size_desktop": 14,
+                    "font_size_mobile": 13,
+                    "note_font_size": 12,
+                    "font_weight": "600",
+                    "text_alignment": "left",
+                    "preorder_bg_color": "#FAF6F0",
+                    "preorder_border_color": "#DDD3C5",
+                    "preorder_text_color": "#1C1917",
+                    "preorder_note_color": "#57534E",
+                    "preorder_accent_color": "#9A3412",
+                    "regular_bg_color": "#F4F6F4",
+                    "regular_border_color": "#CFDCD0",
+                    "regular_text_color": "#14532D",
+                    "regular_accent_color": "#166534",
+                    "padding-block-start": 6,
+                    "padding-block-end": 6,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
                 }
               },
               "block_order": [
                 "text_xrnftG",
-                "price_tVjtKg"
+                "price_tVjtKg",
+                "exp_preorder_info_1"
               ]
             },
             "divider_VJhene": {
@@ -239,6 +279,11 @@
               "settings": {
                 "stacking": true,
                 "text_color": "",
+                "preorder_button_label": "Pre-order Now",
+                "regular_button_label": "Buy Now",
+                "preorder_property_prefix": "Ships on",
+                "preorder_no_date_property": "Pre-order",
+                "hide_accelerated_checkout_on_preorder": true,
                 "show_pickup_availability": false,
                 "gift_card_form": true,
                 "recipient_button_style": "default",
@@ -342,9 +387,54 @@
         "limit_details_width": false,
         "gap": 48,
         "enable_sticky_add_to_cart": true,
+        "preorder_button_label": "Pre-order Now",
+        "regular_button_label": "Buy Now",
         "background_color": "{{ settings.color_palette.background }}",
         "padding-block-start": 0,
         "padding-block-end": 0
+      }
+    },
+    "exp_pairs_well_with": {
+      "type": "exp-pairs-well-with",
+      "settings": {
+        "heading": "Pairs Well With",
+        "subheading": "",
+        "heading_tag": "h2",
+        "heading_font_size_desktop": 28,
+        "heading_font_size_mobile": 22,
+        "heading_font_weight": "600",
+        "heading_alignment": "left",
+        "limit": 4,
+        "hide_sold_out": true,
+        "fallback_behavior": "hide",
+        "image_ratio": "4 / 5",
+        "show_variant_selector": true,
+        "show_preorder_shipping_label": true,
+        "add_to_cart_label": "Add to cart",
+        "preorder_button_label": "Pre-order Now",
+        "preorder_ship_prefix": "Ships on",
+        "preorder_no_date_label": "Pre-order — Ships soon",
+        "container_width_desktop": 1200,
+        "container_width_mobile": 100,
+        "columns_desktop": 4,
+        "mobile_layout": "carousel",
+        "grid_gap_desktop": 20,
+        "grid_gap_mobile": 12,
+        "card_border_radius": 8,
+        "padding_top_desktop": 48,
+        "padding_bottom_desktop": 48,
+        "padding_top_mobile": 32,
+        "padding_bottom_mobile": 32,
+        "color_background": "#ffffff",
+        "color_heading": "#000000",
+        "color_text": "#111111",
+        "color_card_bg": "#ffffff",
+        "color_card_border": "#e5e7eb",
+        "color_btn_primary_bg": "#000000",
+        "color_btn_primary_text": "#ffffff",
+        "color_btn_secondary_bg": "#ffffff",
+        "color_btn_secondary_text": "#000000",
+        "color_btn_secondary_border": "#d1d5db"
       }
     },
     "product_recommendations_qggXJq": {
@@ -668,6 +758,7 @@
   },
   "order": [
     "main",
+    "exp_pairs_well_with",
     "product_recommendations_qggXJq",
     "recently_viewed_section",
     "all_size_charts_7bYEcm",
