@@ -1,0 +1,450 @@
+exp-preorder-info {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+exp-preorder-info[hidden] {
+  display: none !important;
+}
+
+/* Base token resolution per state (preorder vs regular) */
+.exp-po {
+  --_bg: var(--exp-reg-bg, #f4f6f4);
+  --_border: var(--exp-reg-border, #d2ddd3);
+  --_text: var(--exp-reg-text, #14532d);
+  --_note: var(--exp-reg-text, #14532d);
+  --_accent: var(--exp-reg-accent, #14532d);
+  --_tag-bg: var(--exp-reg-tag-bg, #14532d);
+  --_tag-fg: var(--exp-reg-tag-fg, #ffffff);
+
+  box-sizing: border-box;
+  width: 100%;
+  font-size: var(--exp-po-font-size-desktop, 14px);
+  line-height: 1.4;
+  color: var(--_text);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.exp-po *,
+.exp-po *::before,
+.exp-po *::after {
+  box-sizing: border-box;
+}
+
+.exp-po--preorder {
+  --_bg: var(--exp-po-bg, #f7f6f3);
+  --_border: var(--exp-po-border, #d8d5ce);
+  --_text: var(--exp-po-text, #111111);
+  --_note: var(--exp-po-note-color, #4a4843);
+  --_accent: var(--exp-po-accent, #111111);
+  --_tag-bg: var(--exp-po-tag-bg, #111111);
+  --_tag-fg: var(--exp-po-tag-fg, #ffffff);
+}
+
+/* Shared typographic & micro-indicator primitives */
+.exp-po__meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.exp-po__dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  background-color: var(--_accent);
+}
+
+.exp-po__dot--preorder {
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px var(--_bg), 0 0 0 3px var(--_accent);
+  width: 6px;
+  height: 6px;
+  margin-inline: 2px;
+}
+
+.exp-po--monochrome_ledger:not(.exp-po--dark-surface) .exp-po__dot--preorder,
+.exp-po--minimal_inline:not(.exp-po--dark-surface) .exp-po__dot--preorder {
+  box-shadow: 0 0 0 2px var(--color-background, #ffffff), 0 0 0 3px var(--_accent);
+}
+
+.exp-po__dot--regular {
+  border-radius: 999px;
+}
+
+.exp-po__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--_accent);
+}
+
+.exp-po__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background-color: var(--_tag-bg);
+  color: var(--_tag-fg);
+  border-radius: 2px;
+}
+
+.exp-po__headline {
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--exp-po-font-weight, 600);
+  color: var(--_text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+.exp-po__note {
+  margin: 0;
+  font-size: var(--exp-po-note-size, 12px);
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--_note);
+  overflow-wrap: break-word;
+}
+
+/* =========================================================
+   STYLE 1: Editorial Dispatch Ticket
+   ========================================================= */
+.exp-po--editorial_ticket {
+  background-color: var(--_bg);
+  border: 1px solid var(--_border);
+  border-radius: var(--exp-po-radius, 2px);
+}
+
+.exp-po-ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.exp-po-ticket--with-stamp {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+}
+
+.exp-po-ticket__main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: var(--exp-po-pad-y, 14px) var(--exp-po-pad-x, 16px);
+  min-width: 0;
+}
+
+.exp-po-ticket__stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  padding: 10px 14px;
+  border-inline-start: 1px dashed var(--_border);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  gap: 1px;
+}
+
+.exp-po-ticket__month {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--_accent);
+  line-height: 1.2;
+}
+
+.exp-po-ticket__day {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--_text);
+  letter-spacing: -0.02em;
+}
+
+.exp-po-ticket__year {
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--_note);
+  line-height: 1.2;
+}
+
+/* =========================================================
+   STYLE 2: Fulfillment Timeline
+   ========================================================= */
+.exp-po--timeline_strip {
+  background-color: var(--_bg);
+  border: 1px solid var(--_border);
+  border-radius: var(--exp-po-radius, 2px);
+  padding: var(--exp-po-pad-y, 14px) var(--exp-po-pad-x, 16px);
+}
+
+.exp-po-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exp-po-timeline__track {
+  display: grid;
+  grid-template-columns: auto minmax(20px, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.exp-po-timeline__node {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.exp-po-timeline__pin {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.exp-po-timeline__pin--filled {
+  background-color: var(--_text);
+}
+
+.exp-po-timeline__pin--target {
+  background-color: var(--_bg);
+  border: 2px solid var(--_accent);
+}
+
+.exp-po-timeline__rail {
+  display: block;
+  width: 100%;
+  height: 0;
+  border-top: 1.5px solid var(--_border);
+}
+
+.exp-po--preorder .exp-po-timeline__rail {
+  border-top-style: dashed;
+  border-top-color: var(--_accent);
+}
+
+.exp-po-timeline__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--_note);
+  white-space: nowrap;
+}
+
+.exp-po-timeline__target {
+  font-size: inherit;
+  font-weight: var(--exp-po-font-weight, 600);
+  color: var(--_text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.exp-po-timeline__note {
+  padding-top: 8px;
+  border-top: 1px solid var(--_border);
+}
+
+/* =========================================================
+   STYLE 3: Monochrome Editorial Ledger
+   ========================================================= */
+.exp-po--monochrome_ledger {
+  background-color: transparent;
+  border-top: 1px solid var(--_border);
+  border-bottom: 1px solid var(--_border);
+  border-radius: 0;
+  padding: var(--exp-po-pad-y, 12px) 0;
+}
+
+.exp-po--monochrome_ledger.exp-po--dark-surface {
+  background-color: var(--_bg);
+  padding: var(--exp-po-pad-y, 12px) var(--exp-po-pad-x, 16px);
+}
+
+.exp-po-ledger {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.exp-po-ledger__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+}
+
+.exp-po-ledger__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exp-po-ledger__status {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--_accent);
+}
+
+.exp-po-ledger__value {
+  font-weight: 400;
+}
+
+.exp-po-ledger__value strong {
+  font-weight: var(--exp-po-font-weight, 600);
+}
+
+.exp-po-ledger__note {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--_border) 70%, transparent);
+}
+
+/* =========================================================
+   STYLE 4: Tactile Surface Card
+   ========================================================= */
+.exp-po--soft_pill_card {
+  background-color: var(--_bg);
+  border: 1px solid var(--_border);
+  border-radius: var(--exp-po-radius, 6px);
+  padding: var(--exp-po-pad-y, 14px) var(--exp-po-pad-x, 16px);
+}
+
+.exp-po-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: var(--exp-po-align, left);
+}
+
+.exp-po--align-center .exp-po-surface,
+.exp-po--align-center .exp-po__meta-row {
+  align-items: center;
+  justify-content: center;
+}
+
+.exp-po--align-right .exp-po-surface,
+.exp-po--align-right .exp-po__meta-row {
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+/* =========================================================
+   STYLE 5: Minimal Inline Notice
+   ========================================================= */
+.exp-po--minimal_inline {
+  background-color: transparent;
+  border: none;
+  padding: var(--exp-po-pad-y, 6px) 0;
+}
+
+.exp-po--minimal_inline.exp-po--dark-surface {
+  background-color: var(--_bg);
+  padding: 10px 14px;
+  border-radius: 2px;
+}
+
+.exp-po-inline {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  text-align: var(--exp-po-align, left);
+}
+
+.exp-po--align-center .exp-po-inline {
+  justify-content: center;
+}
+
+.exp-po--align-right .exp-po-inline {
+  justify-content: flex-end;
+}
+
+.exp-po-inline > .exp-po__dot,
+.exp-po-inline > .exp-po__icon {
+  margin-top: 4px;
+}
+
+.exp-po-inline__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.exp-po-inline__headline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.exp-po--align-center .exp-po-inline__headline-row {
+  justify-content: center;
+}
+
+.exp-po--align-right .exp-po-inline__headline-row {
+  justify-content: flex-end;
+}
+
+/* =========================================================
+   Responsive & Reduced Motion
+   ========================================================= */
+@media screen and (max-width: 749px) {
+  .exp-po {
+    font-size: var(--exp-po-font-size-mobile, 13px);
+  }
+
+  .exp-po-ticket__stamp {
+    min-width: 66px;
+    padding: 8px 10px;
+  }
+
+  .exp-po-ticket__day {
+    font-size: 19px;
+  }
+}
+
+@media screen and (max-width: 440px) {
+  .exp-po-timeline__track {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .exp-po-timeline__rail {
+    width: 0;
+    height: 12px;
+    margin-inline-start: 3px;
+    border-top: none;
+    border-inline-start: 1.5px solid var(--_border);
+  }
+
+  .exp-po--preorder .exp-po-timeline__rail {
+    border-top: none;
+    border-inline-start: 1.5px dashed var(--_accent);
+  }
+
+  .exp-po-timeline__target {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-po {
+    transition: none;
+  }
+}

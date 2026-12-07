@@ -1,0 +1,664 @@
+{%- liquid
+  assign bs = block.settings
+  assign target_product = closest.product | default: product
+  if request.visual_preview_mode and target_product == blank
+    assign target_product = collections.all.products.first
+  endif
+
+  assign target_variant = target_product.selected_or_first_available_variant
+
+  capture preorder_raw
+    render 'exp-preorder-state', product: target_product, variant: target_variant
+  endcapture
+  assign preorder_parts = preorder_raw | strip | split: '||'
+  assign preorder_status = preorder_parts[0] | default: 'sold_out'
+  assign preorder_ship_date_formatted = preorder_parts[1] | default: ''
+
+  assign ship_date_raw = target_product.metafields.custom.preorder_ship_date.value
+  assign stamp_month = ''
+  assign stamp_day = ''
+  assign stamp_year = ''
+  if preorder_status == 'preorder_dated' and ship_date_raw != blank
+    assign stamp_month = ship_date_raw | date: '%b'
+    assign stamp_day = ship_date_raw | date: '%d'
+    assign stamp_year = ship_date_raw | date: '%Y'
+  endif
+
+  assign preorder_note = target_product.metafields.custom.preorder_note.value | default: target_product.metafields.custom.preoder_note.value | strip
+
+  assign should_render_box = false
+  assign is_preorder_state = false
+  assign headline_text = ''
+  assign note_to_render = ''
+  assign status_tag_text = ''
+  assign date_value_only = ''
+
+  case preorder_status
+    when 'preorder_dated'
+      assign should_render_box = true
+      assign is_preorder_state = true
+      assign status_tag_text = bs.preorder_status_tag | default: 'Pre-order' | strip
+      assign date_prefix = bs.preorder_date_prefix | default: 'Ships on' | strip
+      assign headline_text = date_prefix | append: ' ' | append: preorder_ship_date_formatted
+      assign date_value_only = preorder_ship_date_formatted
+      if bs.show_preorder_note and preorder_note != blank
+        assign note_to_render = preorder_note
+      endif
+    when 'preorder_no_date'
+      assign should_render_box = true
+      assign is_preorder_state = true
+      assign status_tag_text = bs.preorder_status_tag | default: 'Pre-order' | strip
+      assign headline_text = bs.preorder_no_date_text | default: 'Available for pre-order, ships soon'
+      assign date_value_only = headline_text
+      if bs.show_preorder_note and preorder_note != blank
+        assign note_to_render = preorder_note
+      endif
+    when 'regular'
+      if bs.show_regular_shipping and bs.regular_shipping_text != blank
+        assign should_render_box = true
+        assign status_tag_text = bs.regular_status_tag | default: 'In stock' | strip
+        assign headline_text = bs.regular_shipping_text
+        assign date_value_only = bs.regular_shipping_text
+      endif
+    when 'sold_out'
+      assign should_render_box = false
+  endcase
+
+  # Resolve curated WCAG AA/AAA color palette or custom color pickers
+  assign palette_preset = bs.color_preset | default: 'atelier_monochrome'
+  case palette_preset
+    when 'editorial_terracotta'
+      assign po_bg = '#FAF6F0'
+      assign po_border = '#DDD3C5'
+      assign po_text = '#1C1917'
+      assign po_note = '#57534E'
+      assign po_accent = '#9A3412'
+      assign po_tag_bg = '#9A3412'
+      assign po_tag_fg = '#FFFFFF'
+      assign reg_bg = '#F3F6F3'
+      assign reg_border = '#CFDCD0'
+      assign reg_text = '#14532D'
+      assign reg_accent = '#166534'
+      assign reg_tag_bg = '#14532D'
+      assign reg_tag_fg = '#FFFFFF'
+    when 'obsidian_contrast'
+      assign po_bg = '#141414'
+      assign po_border = '#333333'
+      assign po_text = '#F9F8F6'
+      assign po_note = '#C9C4BC'
+      assign po_accent = '#E5C89E'
+      assign po_tag_bg = '#E5C89E'
+      assign po_tag_fg = '#141414'
+      assign reg_bg = '#F5F5F4'
+      assign reg_border = '#D6D3D1'
+      assign reg_text = '#141414'
+      assign reg_accent = '#166534'
+      assign reg_tag_bg = '#141414'
+      assign reg_tag_fg = '#FFFFFF'
+    when 'studio_slate'
+      assign po_bg = '#F4F6F9'
+      assign po_border = '#CBD5E1'
+      assign po_text = '#0F172A'
+      assign po_note = '#475569'
+      assign po_accent = '#1E3A8A'
+      assign po_tag_bg = '#1E3A8A'
+      assign po_tag_fg = '#FFFFFF'
+      assign reg_bg = '#F2F7F5'
+      assign reg_border = '#C6DCD3'
+      assign reg_text = '#064E3B'
+      assign reg_accent = '#065F46'
+      assign reg_tag_bg = '#065F46'
+      assign reg_tag_fg = '#FFFFFF'
+    when 'custom'
+      assign po_bg = bs.preorder_bg_color | default: '#FAF6F0'
+      assign po_border = bs.preorder_border_color | default: '#DDD3C5'
+      assign po_text = bs.preorder_text_color | default: '#1C1917'
+      assign po_note = bs.preorder_note_color | default: '#57534E'
+      assign po_accent = bs.preorder_accent_color | default: '#9A3412'
+      assign po_tag_bg = bs.preorder_accent_color | default: '#9A3412'
+      assign po_tag_fg = '#FFFFFF'
+      assign reg_bg = bs.regular_bg_color | default: '#F4F6F4'
+      assign reg_border = bs.regular_border_color | default: '#CFDCD0'
+      assign reg_text = bs.regular_text_color | default: '#14532D'
+      assign reg_accent = bs.regular_accent_color | default: '#166534'
+      assign reg_tag_bg = bs.regular_accent_color | default: '#166534'
+      assign reg_tag_fg = '#FFFFFF'
+    else
+      assign po_bg = '#F7F6F3'
+      assign po_border = '#D8D5CE'
+      assign po_text = '#111111'
+      assign po_note = '#4A4843'
+      assign po_accent = '#111111'
+      assign po_tag_bg = '#111111'
+      assign po_tag_fg = '#FFFFFF'
+      assign reg_bg = '#F4F6F4'
+      assign reg_border = '#D2DDD3'
+      assign reg_text = '#14532D'
+      assign reg_accent = '#14532D'
+      assign reg_tag_bg = '#14532D'
+      assign reg_tag_fg = '#FFFFFF'
+  endcase
+
+  # Legacy display_style values ('card' / 'minimal') map cleanly to new presets
+  assign active_style = bs.display_style | default: 'editorial_ticket'
+  if active_style == 'card'
+    assign active_style = 'soft_pill_card'
+  elsif active_style == 'minimal'
+    assign active_style = 'minimal_inline'
+  endif
+
+  assign active_marker = bs.marker_style | default: 'geometric_dot'
+  assign is_dark_surface = false
+  if palette_preset == 'obsidian_contrast' and is_preorder_state
+    assign is_dark_surface = true
+  endif
+-%}
+
+{{ 'exp-preorder-info.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'exp-preorder-info.js' | asset_url }}" type="module" fetchpriority="low"></script>
+
+<exp-preorder-info
+  class="exp-preorder-info spacing-style"
+  data-block-id="{{ block.id }}"
+  data-product-id="{{ target_product.id }}"
+  data-preorder-status="{{ preorder_status }}"
+  data-style="{{ active_style }}"
+  data-palette="{{ palette_preset }}"
+  style="
+    {% render 'spacing-style', settings: bs %}
+    --exp-po-font-size-desktop: {{ bs.font_size_desktop }}px;
+    --exp-po-font-size-mobile: {{ bs.font_size_mobile }}px;
+    --exp-po-note-size: {{ bs.note_font_size }}px;
+    --exp-po-font-weight: {{ bs.font_weight }};
+    --exp-po-align: {{ bs.text_alignment | default: 'left' }};
+    --exp-po-radius: {{ bs.border_radius }}px;
+    --exp-po-pad-y: {{ bs.box_padding_vertical }}px;
+    --exp-po-pad-x: {{ bs.box_padding_horizontal }}px;
+    --exp-po-bg: {{ po_bg }};
+    --exp-po-border: {{ po_border }};
+    --exp-po-text: {{ po_text }};
+    --exp-po-note-color: {{ po_note }};
+    --exp-po-accent: {{ po_accent }};
+    --exp-po-tag-bg: {{ po_tag_bg }};
+    --exp-po-tag-fg: {{ po_tag_fg }};
+    --exp-reg-bg: {{ reg_bg }};
+    --exp-reg-border: {{ reg_border }};
+    --exp-reg-text: {{ reg_text }};
+    --exp-reg-accent: {{ reg_accent }};
+    --exp-reg-tag-bg: {{ reg_tag_bg }};
+    --exp-reg-tag-fg: {{ reg_tag_fg }};
+  "
+  {% unless should_render_box %}
+    hidden
+  {% endunless %}
+  {{ block.shopify_attributes }}
+>
+  {%- if should_render_box -%}
+    {%- capture marker_markup -%}
+      {%- if active_marker == 'geometric_dot' -%}
+        <span
+          class="exp-po__dot{% if is_preorder_state %} exp-po__dot--preorder{% else %} exp-po__dot--regular{% endif %}"
+          aria-hidden="true"
+        ></span>
+      {%- elsif active_marker == 'calendar_icon' -%}
+        <span class="exp-po__icon" aria-hidden="true">
+          {%- if is_preorder_state -%}
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter">
+              <rect x="2" y="3.25" width="12" height="10.75"/>
+              <line x1="2" y1="6.75" x2="14" y2="6.75"/>
+              <line x1="5" y1="1.75" x2="5" y2="4"/>
+              <line x1="11" y1="1.75" x2="11" y2="4"/>
+              <rect x="5.25" y="9" width="2" height="2" fill="currentColor" stroke="none"/>
+            </svg>
+          {%- else -%}
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" stroke-linejoin="miter">
+              <polygon points="8,1.75 13.75,4.75 13.75,11.25 8,14.25 2.25,11.25 2.25,4.75"/>
+              <polyline points="2.25,4.75 8,7.75 13.75,4.75"/>
+              <line x1="8" y1="7.75" x2="8" y2="14.25"/>
+            </svg>
+          {%- endif -%}
+        </span>
+      {%- endif -%}
+    {%- endcapture -%}
+
+    <div
+      class="
+        exp-po
+        exp-po--{{ active_style }}
+        {% if is_preorder_state %}exp-po--preorder{% else %}exp-po--regular{% endif %}
+        {% if is_dark_surface %}exp-po--dark-surface{% endif %}
+        exp-po--align-{{ bs.text_alignment | default: 'left' }}
+      "
+      role="status"
+      aria-live="polite"
+    >
+      {%- case active_style -%}
+        {%- when 'editorial_ticket' -%}
+          <div class="exp-po-ticket{% if stamp_day != blank %} exp-po-ticket--with-stamp{% endif %}">
+            <div class="exp-po-ticket__main">
+              {%- if bs.show_status_tag or active_marker != 'none' -%}
+                <div class="exp-po__meta-row">
+                  {{ marker_markup }}
+                  {%- if bs.show_status_tag and status_tag_text != blank -%}
+                    <span class="exp-po__tag">{{ status_tag_text | escape }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endif -%}
+              <p class="exp-po__headline">{{ headline_text | escape }}</p>
+              {%- if note_to_render != blank -%}
+                <p class="exp-po__note">{{ note_to_render | escape }}</p>
+              {%- endif -%}
+            </div>
+
+            {%- if stamp_day != blank -%}
+              <div class="exp-po-ticket__stamp" aria-hidden="true">
+                <span class="exp-po-ticket__month">{{ stamp_month }}</span>
+                <span class="exp-po-ticket__day">{{ stamp_day }}</span>
+                <span class="exp-po-ticket__year">{{ stamp_year }}</span>
+              </div>
+            {%- endif -%}
+          </div>
+
+        {%- when 'timeline_strip' -%}
+          <div class="exp-po-timeline">
+            {%- if bs.show_status_tag or active_marker != 'none' -%}
+              <div class="exp-po__meta-row">
+                {{ marker_markup }}
+                {%- if bs.show_status_tag and status_tag_text != blank -%}
+                  <span class="exp-po__tag">{{ status_tag_text | escape }}</span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+
+            <div class="exp-po-timeline__track">
+              <div class="exp-po-timeline__node exp-po-timeline__node--start">
+                <span class="exp-po-timeline__pin exp-po-timeline__pin--filled" aria-hidden="true"></span>
+                <span class="exp-po-timeline__label">{{ bs.timeline_start_label | default: 'Order today' | escape }}</span>
+              </div>
+              <span class="exp-po-timeline__rail" aria-hidden="true"></span>
+              <div class="exp-po-timeline__node exp-po-timeline__node--end">
+                <span class="exp-po-timeline__pin exp-po-timeline__pin--target" aria-hidden="true"></span>
+                <span class="exp-po-timeline__target">{{ headline_text | escape }}</span>
+              </div>
+            </div>
+
+            {%- if note_to_render != blank -%}
+              <p class="exp-po__note exp-po-timeline__note">{{ note_to_render | escape }}</p>
+            {%- endif -%}
+          </div>
+
+        {%- when 'monochrome_ledger' -%}
+          <div class="exp-po-ledger">
+            <div class="exp-po-ledger__row">
+              <div class="exp-po-ledger__key">
+                {{ marker_markup }}
+                {%- if bs.show_status_tag and status_tag_text != blank -%}
+                  <span class="exp-po-ledger__status">{{ status_tag_text | escape }}</span>
+                {%- endif -%}
+              </div>
+              <p class="exp-po__headline exp-po-ledger__value">
+                {%- if preorder_status == 'preorder_dated' and date_value_only != blank -%}
+                  {{ bs.preorder_date_prefix | default: 'Ships on' | strip | escape }} <strong>{{ date_value_only | escape }}</strong>
+                {%- else -%}
+                  {{ headline_text | escape }}
+                {%- endif -%}
+              </p>
+            </div>
+            {%- if note_to_render != blank -%}
+              <p class="exp-po__note exp-po-ledger__note">{{ note_to_render | escape }}</p>
+            {%- endif -%}
+          </div>
+
+        {%- when 'soft_pill_card' -%}
+          <div class="exp-po-surface">
+            {%- if bs.show_status_tag or active_marker != 'none' -%}
+              <div class="exp-po__meta-row">
+                {{ marker_markup }}
+                {%- if bs.show_status_tag and status_tag_text != blank -%}
+                  <span class="exp-po__tag">{{ status_tag_text | escape }}</span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+            <p class="exp-po__headline">{{ headline_text | escape }}</p>
+            {%- if note_to_render != blank -%}
+              <p class="exp-po__note">{{ note_to_render | escape }}</p>
+            {%- endif -%}
+          </div>
+
+        {%- else -%}
+          <div class="exp-po-inline">
+            {{ marker_markup }}
+            <div class="exp-po-inline__body">
+              <div class="exp-po-inline__headline-row">
+                {%- if bs.show_status_tag and status_tag_text != blank -%}
+                  <span class="exp-po__tag">{{ status_tag_text | escape }}</span>
+                {%- endif -%}
+                <p class="exp-po__headline">{{ headline_text | escape }}</p>
+              </div>
+              {%- if note_to_render != blank -%}
+                <p class="exp-po__note">{{ note_to_render | escape }}</p>
+              {%- endif -%}
+            </div>
+          </div>
+      {%- endcase -%}
+    </div>
+  {%- endif -%}
+</exp-preorder-info>
+
+{% schema %}
+{
+  "name": "Pre-order & Shipping Info",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Visual Style & Presets"
+    },
+    {
+      "type": "select",
+      "id": "display_style",
+      "label": "Design style",
+      "options": [
+        { "value": "editorial_ticket", "label": "Editorial Dispatch Ticket" },
+        { "value": "timeline_strip", "label": "Fulfillment Timeline" },
+        { "value": "monochrome_ledger", "label": "Monochrome Editorial Ledger" },
+        { "value": "soft_pill_card", "label": "Tactile Surface Card" },
+        { "value": "minimal_inline", "label": "Minimal Inline Notice" }
+      ],
+      "default": "editorial_ticket"
+    },
+    {
+      "type": "select",
+      "id": "color_preset",
+      "label": "Color palette preset",
+      "options": [
+        { "value": "atelier_monochrome", "label": "Atelier Monochrome (Fabric Match)" },
+        { "value": "editorial_terracotta", "label": "Editorial Terracotta" },
+        { "value": "obsidian_contrast", "label": "Obsidian High Contrast" },
+        { "value": "studio_slate", "label": "Studio Slate" },
+        { "value": "custom", "label": "Custom Colors" }
+      ],
+      "default": "atelier_monochrome",
+      "info": "All built-in palettes meet WCAG AA contrast. Choose Custom Colors to set hex values manually."
+    },
+    {
+      "type": "select",
+      "id": "marker_style",
+      "label": "Status indicator",
+      "options": [
+        { "value": "geometric_dot", "label": "Architectural Dot" },
+        { "value": "calendar_icon", "label": "Dispatch / Parcel Icon" },
+        { "value": "none", "label": "None" }
+      ],
+      "default": "geometric_dot"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_status_tag",
+      "label": "Show status label tag",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "box_padding_vertical",
+      "label": "Inner vertical padding",
+      "min": 4,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "box_padding_horizontal",
+      "label": "Inner horizontal padding",
+      "min": 0,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 16,
+      "visible_if": "{{ block.settings.display_style != 'minimal_inline' }}"
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 2,
+      "visible_if": "{{ block.settings.display_style == 'editorial_ticket' or block.settings.display_style == 'timeline_strip' or block.settings.display_style == 'soft_pill_card' }}"
+    },
+    {
+      "type": "header",
+      "content": "Shipping Status Copy"
+    },
+    {
+      "type": "text",
+      "id": "preorder_status_tag",
+      "label": "Pre-order status tag",
+      "default": "Pre-order",
+      "visible_if": "{{ block.settings.show_status_tag }}"
+    },
+    {
+      "type": "text",
+      "id": "regular_status_tag",
+      "label": "Ready-to-ship status tag",
+      "default": "In stock",
+      "visible_if": "{{ block.settings.show_status_tag }}"
+    },
+    {
+      "type": "text",
+      "id": "preorder_date_prefix",
+      "label": "Pre-order date prefix",
+      "default": "Ships on",
+      "info": "Shown before formatted ship date, e.g. \"Ships on Dec 20, 2026\""
+    },
+    {
+      "type": "checkbox",
+      "id": "show_preorder_note",
+      "label": "Show pre-order note metafield",
+      "default": true,
+      "info": "Reads custom.preorder_note below the ship date when present."
+    },
+    {
+      "type": "text",
+      "id": "preorder_no_date_text",
+      "label": "Pre-order text (when ship date empty)",
+      "default": "Available for pre-order, ships soon"
+    },
+    {
+      "type": "text",
+      "id": "timeline_start_label",
+      "label": "Timeline first step label",
+      "default": "Order today",
+      "visible_if": "{{ block.settings.display_style == 'timeline_strip' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_regular_shipping",
+      "label": "Show estimate for regular / expired pre-order products",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "regular_shipping_text",
+      "label": "Regular shipping estimate text",
+      "default": "Product ready to ship",
+      "visible_if": "{{ block.settings.show_regular_shipping }}"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size_desktop",
+      "label": "Font size (Desktop)",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Font size (Mobile)",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "note_font_size",
+      "label": "Pre-order note font size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" },
+        { "value": "700", "label": "Bold (700)" }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "text_alignment",
+      "id": "text_alignment",
+      "label": "Alignment",
+      "default": "left",
+      "visible_if": "{{ block.settings.display_style == 'soft_pill_card' or block.settings.display_style == 'minimal_inline' }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom Colors",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "preorder_bg_color",
+      "label": "Pre-order background",
+      "default": "#FAF6F0",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "preorder_border_color",
+      "label": "Pre-order border",
+      "default": "#DDD3C5",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "preorder_text_color",
+      "label": "Pre-order headline text",
+      "default": "#1C1917",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "preorder_note_color",
+      "label": "Pre-order note text",
+      "default": "#57534E",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "preorder_accent_color",
+      "label": "Pre-order accent & tag",
+      "default": "#9A3412",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "regular_bg_color",
+      "label": "Regular background",
+      "default": "#F4F6F4",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "regular_border_color",
+      "label": "Regular border",
+      "default": "#CFDCD0",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "regular_text_color",
+      "label": "Regular text",
+      "default": "#14532D",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "regular_accent_color",
+      "label": "Regular accent & tag",
+      "default": "#166534",
+      "visible_if": "{{ block.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Outer Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-start",
+      "label": "Left",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-inline-end",
+      "label": "Right",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "Pre-order & Shipping Info",
+      "category": "t:categories.product"
+    }
+  ]
+}
+{% endschema %}
