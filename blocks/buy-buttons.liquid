@@ -34,6 +34,28 @@
       assign add_to_cart_text = 'products.product.unavailable' | t
     endif
   endif
+
+  capture preorder_raw
+    render 'exp-preorder-state', product: product, variant: variant
+  endcapture
+  assign preorder_parts = preorder_raw | strip | split: '||'
+  assign preorder_status = preorder_parts[0] | default: 'sold_out'
+  assign preorder_ship_date_formatted = preorder_parts[1] | default: ''
+
+  assign is_preorder = false
+  if can_add_to_cart
+    if preorder_status == 'preorder_dated' or preorder_status == 'preorder_no_date'
+      assign is_preorder = true
+      assign add_to_cart_text = block_settings.preorder_button_label | default: 'Pre-order Now'
+    elsif block_settings.regular_button_label != blank
+      assign add_to_cart_text = block_settings.regular_button_label
+    endif
+  endif
+
+  assign show_accelerated_checkout = can_add_to_cart
+  if is_preorder and block_settings.hide_accelerated_checkout_on_preorder
+    assign show_accelerated_checkout = false
+  endif
 %}
 
 <span
@@ -67,6 +89,21 @@
           ref="variantId"
           value="{{ product.selected_or_first_available_variant.id }}"
         >
+        <span ref="preorderProperties" class="hidden">
+          {%- if can_add_to_cart and is_preorder -%}
+            {%- if preorder_status == 'preorder_dated' and preorder_ship_date_formatted != blank -%}
+              {%- assign preorder_prop_prefix = block_settings.preorder_property_prefix | default: 'Ships on' | strip -%}
+              {%- assign preorder_prop_value = preorder_prop_prefix | append: ' ' | append: preorder_ship_date_formatted -%}
+            {%- else -%}
+              {%- assign preorder_prop_value = block_settings.preorder_no_date_property | default: 'Pre-order' -%}
+            {%- endif -%}
+            <input
+              type="hidden"
+              name="properties[Pre-order]"
+              value="{{ preorder_prop_value | escape }}"
+            >
+          {%- endif -%}
+        </span>
         {%- if block_settings.gift_card_form and product.gift_card? -%}
           {%- render 'gift-card-recipient-form', product: product, form: form, section: section, block: block -%}
           <span class="buy-buttons-block__bar">
@@ -231,7 +268,7 @@
           {% content_for 'block',
             type: 'accelerated-checkout',
             id: 'accelerated-checkout',
-            can_add_to_cart: can_add_to_cart,
+            can_add_to_cart: show_accelerated_checkout,
             form_obj: form
           %}
         </div>
@@ -399,6 +436,42 @@
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "header",
+      "content": "Pre-order Settings"
+    },
+    {
+      "type": "text",
+      "id": "preorder_button_label",
+      "label": "Pre-order button text",
+      "default": "Pre-order Now"
+    },
+    {
+      "type": "text",
+      "id": "regular_button_label",
+      "label": "Regular button text override",
+      "info": "Leave blank to use default Add to cart translation, or enter e.g. Buy Now"
+    },
+    {
+      "type": "text",
+      "id": "preorder_property_prefix",
+      "label": "Cart property date prefix",
+      "default": "Ships on",
+      "info": "Saved as Pre-order: <prefix> <date> on cart & order details"
+    },
+    {
+      "type": "text",
+      "id": "preorder_no_date_property",
+      "label": "Cart property when date is empty",
+      "default": "Pre-order"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_accelerated_checkout_on_preorder",
+      "label": "Hide dynamic checkout on active pre-order",
+      "default": true,
+      "info": "Ensures pre-order note is always attached through the product form."
     },
     {
       "type": "header",

@@ -24,6 +24,20 @@
     assign can_add_to_cart = false
   endif
 
+  capture quick_preorder_raw
+    render 'exp-preorder-state', product: product, variant: variant
+  endcapture
+  assign quick_preorder_parts = quick_preorder_raw | strip | split: '||'
+  assign quick_preorder_status = quick_preorder_parts[0] | default: 'sold_out'
+  assign quick_preorder_ship_date = quick_preorder_parts[1] | default: ''
+  assign quick_is_preorder = false
+  if can_add_to_cart
+    if quick_preorder_status == 'preorder_dated' or quick_preorder_status == 'preorder_no_date'
+      assign quick_is_preorder = true
+      assign add_to_cart_text = settings.badge_preorder_text | default: 'Pre-order'
+    endif
+  endif
+
   # Both buttons are rendered together only for single-option swatch products - the one
   # case where a card swatch click resolves the variant, so JS can flip choose -> add
   # without navigating. Every other shape is fixed at render, so it gets just one button.
@@ -116,6 +130,18 @@
           name="quantity"
           value="{% if variant.quantity_rule.min %}{{ variant.quantity_rule.min }}{% else %}1{% endif %}"
         >
+        {%- if quick_is_preorder -%}
+          {%- if quick_preorder_status == 'preorder_dated' and quick_preorder_ship_date != blank -%}
+            {%- assign quick_preorder_prop = 'Ships on ' | append: quick_preorder_ship_date -%}
+          {%- else -%}
+            {%- assign quick_preorder_prop = settings.badge_preorder_text | default: 'Pre-order' -%}
+          {%- endif -%}
+          <input
+            type="hidden"
+            name="properties[Pre-order]"
+            value="{{ quick_preorder_prop | escape }}"
+          >
+        {%- endif -%}
         {% render 'add-to-cart-button',
           add_to_cart_text: add_to_cart_text,
           class: 'quick-add__button quick-add__button--add add-to-cart-button',

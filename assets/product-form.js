@@ -614,10 +614,24 @@ class ProductFormComponent extends Component {
       })
     );
 
+    const form = this.querySelector('form');
+    /** @type {Record<string, string>} */
+    const lineProperties = {};
+    if (form) {
+      const formData = new FormData(form);
+      for (const [key, value] of formData.entries()) {
+        const propMatch = key.match(/^properties\[(.+)\]$/);
+        if (propMatch?.[1] && typeof value === 'string' && value !== '') {
+          lineProperties[propMatch[1]] = value;
+        }
+      }
+    }
+
     const payload = {
       items: items.map((item) => ({
         id: Number(item.variantId),
         quantity: item.quantity,
+        ...(Object.keys(lineProperties).length > 0 ? { properties: lineProperties } : {}),
       })),
       sections: cartItemComponentsSectionIds.join(','),
     };
@@ -819,8 +833,18 @@ class ProductFormComponent extends Component {
         morph(currentAddToCartButton, newAddToCartButton);
       }
 
+      const currentPreorderProperties = this.refs.preorderProperties;
+      const newPreorderProperties = html.querySelector('product-form-component [ref="preorderProperties"]');
+      if (currentPreorderProperties && newPreorderProperties) {
+        morph(currentPreorderProperties, newPreorderProperties);
+      }
+
       if (acceleratedCheckoutButtonContainer) {
-        if (resource == null || resource.available == false) {
+        const newAcceleratedContainer = html.querySelector(
+          'product-form-component [ref="acceleratedCheckoutButtonContainer"]'
+        );
+        const isHiddenByServer = newAcceleratedContainer?.hasAttribute('hidden') ?? false;
+        if (resource == null || resource.available == false || isHiddenByServer) {
           acceleratedCheckoutButtonContainer?.setAttribute('hidden', 'true');
         } else {
           acceleratedCheckoutButtonContainer?.removeAttribute('hidden');

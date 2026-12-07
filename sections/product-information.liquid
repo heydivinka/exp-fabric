@@ -34,6 +34,17 @@
     assign current_variant = product.selected_or_first_available_variant
     # Get the initial quantity based on quantity rules
     assign initial_quantity = current_variant.quantity_rule.min | default: 1
+
+    capture sticky_preorder_raw
+      render 'exp-preorder-state', product: product, variant: current_variant
+    endcapture
+    assign sticky_preorder_status = sticky_preorder_raw | strip | split: '||' | first
+    assign sticky_is_preorder = false
+    if current_variant.available
+      if sticky_preorder_status == 'preorder_dated' or sticky_preorder_status == 'preorder_no_date'
+        assign sticky_is_preorder = true
+      endif
+    endif
   %}
 
   <sticky-add-to-cart
@@ -141,7 +152,13 @@
           <span class="add-to-cart-text__content">
             <span>
               {%- if current_variant.available -%}
-                {{- 'products.product.add_to_cart' | t -}}
+                {%- if sticky_is_preorder -%}
+                  {{- section.settings.preorder_button_label | default: 'Pre-order Now' -}}
+                {%- elsif section.settings.regular_button_label != blank -%}
+                  {{- section.settings.regular_button_label -}}
+                {%- else -%}
+                  {{- 'products.product.add_to_cart' | t -}}
+                {%- endif -%}
               {%- elsif current_variant == blank -%}
                 {{- 'products.product.unavailable' | t -}}
               {%- else -%}
@@ -449,6 +466,20 @@
       "id": "enable_sticky_add_to_cart",
       "label": "t:settings.enable_sticky_add_to_cart",
       "default": true
+    },
+    {
+      "type": "text",
+      "id": "preorder_button_label",
+      "label": "Sticky pre-order button text",
+      "default": "Pre-order Now",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
+    },
+    {
+      "type": "text",
+      "id": "regular_button_label",
+      "label": "Sticky regular button text override",
+      "info": "Leave blank to use default Add to cart text, or enter e.g. Buy Now",
+      "visible_if": "{{ section.settings.enable_sticky_add_to_cart }}"
     },
     {
       "type": "color",
