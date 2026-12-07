@@ -1237,6 +1237,24 @@
         "default": "{{ settings.color_palette.foreground }}"
       },
       {
+        "type": "text",
+        "id": "badge_preorder_text",
+        "label": "Pre-order badge text",
+        "default": "Pre-order"
+      },
+      {
+        "type": "color",
+        "id": "badge_preorder_background_color",
+        "label": "Pre-order badge background",
+        "default": "{{ settings.color_palette.foreground }}"
+      },
+      {
+        "type": "color",
+        "id": "badge_preorder_text_color",
+        "label": "Pre-order badge text color",
+        "default": "{{ settings.color_palette.background }}"
+      },
+      {
         "type": "header",
         "content": "t:names.typography"
       },

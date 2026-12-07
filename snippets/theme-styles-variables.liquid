@@ -711,3 +711,12 @@
   section_id: 'badge-sold-out',
   preset: 'ui'
 %}
+
+{% assign badge_preorder_bg = settings.badge_preorder_background_color | default: settings.color_palette.foreground %}
+{% assign badge_preorder_fg = settings.badge_preorder_text_color | default: settings.color_palette.background %}
+{% render 'contrast-override',
+  background_color: badge_preorder_bg,
+  text_color: badge_preorder_fg,
+  section_id: 'badge-preorder',
+  preset: 'ui'
+%}

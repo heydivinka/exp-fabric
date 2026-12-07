@@ -17,7 +17,16 @@
   assign has_badges = false
   assign badge_position = null
   if product != blank
-    if product.available == false or product.compare_at_price > product.price
+    capture preorder_card_raw
+      render 'exp-preorder-state', product: product, use_product_availability: true
+    endcapture
+    assign preorder_card_status = preorder_card_raw | strip | split: '||' | first
+    assign is_card_preorder = false
+    if preorder_card_status == 'preorder_dated' or preorder_card_status == 'preorder_no_date'
+      assign is_card_preorder = true
+    endif
+
+    if product.available == false or is_card_preorder or product.compare_at_price > product.price
       assign has_badges = true
       assign badge_position = settings.badge_position
     endif
