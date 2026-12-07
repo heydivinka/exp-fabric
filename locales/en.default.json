@@ -429,7 +429,7 @@
     "pairs_well_with": {
       "select_option": "Select option",
       "editor_select_fallback": "Metafield is empty and Fallback is set to Collection, please choose a Fallback Collection.",
-      "editor_empty_hidden": "No paired products found (or all sold out) and Fallback is set to Hide — hidden on storefront."
+      "editor_empty_hidden": "No paired products found (or all sold out) and Fallback is set to Hide, so this section is hidden on storefront."
     }
   }
 }
