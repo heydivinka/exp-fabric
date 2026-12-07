@@ -31,10 +31,6 @@
           },
           "blocks": {}
         },
-        "selleasy_lb_upsell_widget_bl_eUD6Hq": {
-          "type": "shopify://apps/selleasy/blocks/lb-upsell-widget-bl/790c1a03-a71f-4bc1-9869-00dad526d3c2",
-          "settings": {}
-        },
         "media-gallery": {
           "type": "_product-media-gallery",
           "static": true,
@@ -198,7 +194,7 @@
                   "settings": {
                     "display_style": "editorial_ticket",
                     "color_preset": "atelier_monochrome",
-                    "marker_style": "geometric_dot",
+                    "marker_style": "calendar_icon",
                     "show_status_tag": true,
                     "box_padding_vertical": 14,
                     "box_padding_horizontal": 16,
@@ -216,14 +212,14 @@
                     "note_font_size": 12,
                     "font_weight": "600",
                     "text_alignment": "left",
-                    "preorder_bg_color": "#FAF6F0",
-                    "preorder_border_color": "#DDD3C5",
-                    "preorder_text_color": "#1C1917",
-                    "preorder_note_color": "#57534E",
-                    "preorder_accent_color": "#9A3412",
-                    "regular_bg_color": "#F4F6F4",
-                    "regular_border_color": "#CFDCD0",
-                    "regular_text_color": "#14532D",
+                    "preorder_bg_color": "#CA7F0E",
+                    "preorder_border_color": "#DEAF6F",
+                    "preorder_text_color": "#FFFFFF",
+                    "preorder_note_color": "#FFFFFF",
+                    "preorder_accent_color": "#9a3412",
+                    "regular_bg_color": "#f4f6f4",
+                    "regular_border_color": "#cfdcd0",
+                    "regular_text_color": "#14532d",
                     "regular_accent_color": "#166534",
                     "padding-block-start": 6,
                     "padding-block-end": 6,
@@ -377,8 +373,7 @@
         }
       },
       "block_order": [
-        "disclosures_g9mWze",
-        "selleasy_lb_upsell_widget_bl_eUD6Hq"
+        "disclosures_g9mWze"
       ],
       "settings": {
         "content_width": "content-center-aligned",
@@ -399,14 +394,15 @@
       "settings": {
         "heading": "Pairs Well With",
         "subheading": "",
-        "heading_tag": "h2",
+        "heading_tag": "h1",
         "heading_font_size_desktop": 28,
         "heading_font_size_mobile": 22,
         "heading_font_weight": "600",
-        "heading_alignment": "left",
+        "heading_alignment": "center",
         "limit": 4,
         "hide_sold_out": true,
         "fallback_behavior": "hide",
+        "fallback_collection": "",
         "image_ratio": "4 / 5",
         "show_variant_selector": true,
         "show_preorder_shipping_label": true,
