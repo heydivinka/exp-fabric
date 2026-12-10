@@ -1,0 +1,361 @@
+{%- liquid
+  assign ss = section.settings
+  assign vip_tag = ss.vip_tag | default: 'VIP' | strip
+
+  assign is_vip_customer = false
+  if customer and vip_tag != blank and customer.tags contains vip_tag
+    assign is_vip_customer = true
+  endif
+
+  assign is_editor_preview = false
+  if request.design_mode and ss.preview_in_editor and is_vip_customer == false
+    assign is_editor_preview = true
+  endif
+
+  assign banner_text = ss.banner_text | default: 'Welcome back! As a VIP member, enjoy free shipping on every order.' | strip
+  assign badge_label = ss.badge_label | default: 'VIP' | strip
+  assign display_style = ss.display_style | default: 'atelier_strip'
+  assign color_preset = ss.color_preset | default: 'obsidian_atelier'
+
+  case color_preset
+    when 'warm_stone'
+      assign bg_color = '#F5F3EE'
+      assign text_color = '#141414'
+      assign tag_bg = '#141414'
+      assign tag_text = '#FFFFFF'
+      assign border_color = '#DDD8CE'
+    when 'terracotta_ink'
+      assign bg_color = '#FAF6F0'
+      assign text_color = '#1C1917'
+      assign tag_bg = '#9A3412'
+      assign tag_text = '#FFFFFF'
+      assign border_color = '#E2D9CC'
+    when 'custom'
+      assign bg_color = ss.color_background | default: '#111111'
+      assign text_color = ss.color_text | default: '#F9F8F6'
+      assign tag_bg = ss.color_badge_bg | default: '#E5C89E'
+      assign tag_text = ss.color_badge_text | default: '#111111'
+      assign border_color = ss.color_border | default: '#2B2B2B'
+    else
+      assign bg_color = '#111111'
+      assign text_color = '#F9F8F6'
+      assign tag_bg = '#E5C89E'
+      assign tag_text = '#111111'
+      assign border_color = '#2B2B2B'
+  endcase
+
+  assign customer_greeting_name = ''
+  if ss.show_customer_name
+    if customer and customer.first_name != blank
+      assign customer_greeting_name = customer.first_name | strip
+    elsif is_editor_preview
+      assign customer_greeting_name = 'Member'
+    endif
+  endif
+
+  assign has_cta = false
+  if ss.link_label != blank and ss.link_url != blank
+    assign has_cta = true
+  endif
+-%}
+
+{%- if is_vip_customer or is_editor_preview -%}
+  {%- if banner_text != blank -%}
+    {{ 'exp-vip-banner.css' | asset_url | stylesheet_tag }}
+
+    <aside
+      id="ExpVipBanner-{{ section.id }}"
+      class="exp-vip exp-vip--{{ display_style }} exp-vip--align-{{ ss.text_alignment | default: 'center' }}"
+      aria-label="{{ badge_label | escape }}"
+      data-vip-active="{{ is_vip_customer }}"
+      data-editor-preview="{{ is_editor_preview }}"
+      style="
+        --exp-vip-bg: {{ bg_color }};
+        --exp-vip-text: {{ text_color }};
+        --exp-vip-tag-bg: {{ tag_bg }};
+        --exp-vip-tag-text: {{ tag_text }};
+        --exp-vip-border: {{ border_color }};
+        --exp-vip-width-dt: {{ ss.container_width_desktop }}px;
+        --exp-vip-width-mb: {{ ss.container_width_mobile }}%;
+        --exp-vip-pad-top-dt: {{ ss.padding_top_desktop }}px;
+        --exp-vip-pad-bot-dt: {{ ss.padding_bottom_desktop }}px;
+        --exp-vip-pad-top-mb: {{ ss.padding_top_mobile }}px;
+        --exp-vip-pad-bot-mb: {{ ss.padding_bottom_mobile }}px;
+        --exp-vip-font-dt: {{ ss.font_size_desktop }}px;
+        --exp-vip-font-mb: {{ ss.font_size_mobile }}px;
+        --exp-vip-font-weight: {{ ss.font_weight }};
+        --exp-vip-align: {{ ss.text_alignment }};
+      "
+      {{ section.shopify_attributes }}
+    >
+      <div class="exp-vip__container">
+        <div class="exp-vip__inner">
+          <div class="exp-vip__lead">
+            {%- if ss.show_badge and badge_label != blank -%}
+              <span class="exp-vip__badge">{{ badge_label | escape }}</span>
+            {%- endif -%}
+
+            {%- if customer_greeting_name != blank -%}
+              <span class="exp-vip__member">{{ customer_greeting_name | escape }}</span>
+            {%- endif -%}
+
+            {%- if is_editor_preview -%}
+              <span class="exp-vip__preview-note">[Editor preview: visible only to logged-in {{ vip_tag | escape }} customers]</span>
+            {%- endif -%}
+          </div>
+
+          <p class="exp-vip__message">{{ banner_text | escape }}</p>
+
+          {%- if has_cta -%}
+            <a href="{{ ss.link_url }}" class="exp-vip__link">
+              {{ ss.link_label | escape }}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </aside>
+  {%- endif -%}
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "VIP Member Banner",
+  "tag": "section",
+  "class": "section-exp-vip-banner",
+  "enabled_on": {
+    "groups": ["header"],
+    "templates": ["*"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "VIP Access & Copy"
+    },
+    {
+      "type": "text",
+      "id": "vip_tag",
+      "label": "Required customer tag",
+      "default": "VIP",
+      "info": "Banner renders on storefront only when customer is logged in and has this exact tag."
+    },
+    {
+      "type": "text",
+      "id": "banner_text",
+      "label": "VIP banner message",
+      "default": "Welcome back! As a VIP member, enjoy free shipping on every order."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show VIP micro-tag",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "badge_label",
+      "label": "VIP micro-tag text",
+      "default": "VIP",
+      "visible_if": "{{ section.settings.show_badge }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_customer_name",
+      "label": "Show logged-in customer first name",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Optional link text",
+      "info": "Link only appears when both text and URL are set."
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Optional link URL"
+    },
+    {
+      "type": "checkbox",
+      "id": "preview_in_editor",
+      "label": "Preview banner in Theme Editor",
+      "default": true,
+      "info": "Only applies inside Theme Editor so you can style the banner. Live storefront always requires VIP login."
+    },
+    {
+      "type": "header",
+      "content": "Visual Style & Typography"
+    },
+    {
+      "type": "select",
+      "id": "display_style",
+      "label": "Display style",
+      "options": [
+        { "value": "atelier_strip", "label": "Atelier Ribbon Strip" },
+        { "value": "editorial_framed", "label": "Editorial Framed Bar" },
+        { "value": "split_status", "label": "Split Status Bar" }
+      ],
+      "default": "atelier_strip"
+    },
+    {
+      "type": "select",
+      "id": "color_preset",
+      "label": "Color palette preset",
+      "options": [
+        { "value": "obsidian_atelier", "label": "Obsidian Atelier (High Contrast)" },
+        { "value": "warm_stone", "label": "Warm Stone (Editorial Light)" },
+        { "value": "terracotta_ink", "label": "Terracotta Ink" },
+        { "value": "custom", "label": "Custom Colors" }
+      ],
+      "default": "obsidian_atelier"
+    },
+    {
+      "type": "range",
+      "id": "font_size_desktop",
+      "label": "Font size (Desktop)",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "font_size_mobile",
+      "label": "Font size (Mobile)",
+      "min": 11,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        { "value": "400", "label": "Regular (400)" },
+        { "value": "500", "label": "Medium (500)" },
+        { "value": "600", "label": "Semi-Bold (600)" }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "text_alignment",
+      "id": "text_alignment",
+      "label": "Alignment",
+      "default": "center",
+      "visible_if": "{{ section.settings.display_style != 'split_status' }}"
+    },
+    {
+      "type": "header",
+      "content": "Custom Colors",
+      "visible_if": "{{ section.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "color_background",
+      "label": "Background color",
+      "default": "#111111",
+      "visible_if": "{{ section.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "color_text",
+      "label": "Text color",
+      "default": "#F9F8F6",
+      "visible_if": "{{ section.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "color_badge_bg",
+      "label": "VIP tag background",
+      "default": "#E5C89E",
+      "visible_if": "{{ section.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "color_badge_text",
+      "label": "VIP tag text color",
+      "default": "#111111",
+      "visible_if": "{{ section.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "color_border",
+      "label": "Border / hairline color",
+      "default": "#2B2B2B",
+      "visible_if": "{{ section.settings.color_preset == 'custom' }}"
+    },
+    {
+      "type": "header",
+      "content": "Layout & Padding"
+    },
+    {
+      "type": "range",
+      "id": "container_width_desktop",
+      "label": "Container Width (Desktop)",
+      "min": 600,
+      "max": 1920,
+      "step": 40,
+      "unit": "px",
+      "default": 1440
+    },
+    {
+      "type": "range",
+      "id": "container_width_mobile",
+      "label": "Container Width (Mobile)",
+      "min": 80,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_top_desktop",
+      "label": "Padding Top (Desktop)",
+      "min": 4,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_desktop",
+      "label": "Padding Bottom (Desktop)",
+      "min": 4,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding Top (Mobile)",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding Bottom (Mobile)",
+      "min": 4,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    }
+  ],
+  "presets": [
+    {
+      "name": "VIP Member Banner",
+      "category": "t:categories.banners"
+    }
+  ]
+}
+{% endschema %}
